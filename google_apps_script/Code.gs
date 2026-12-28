@@ -239,10 +239,10 @@ function getSettingsMap_() {
   const map = {};
   rows.forEach(r => { map[String(r.key)] = String(r.value !== undefined ? r.value : ''); });
   if (!map.company_name) map.company_name = 'Chấm Công & Lương Pro';
-  if (!map.standard_work_days) map.standard_work_days = '26';
-  if (!map.work_hours_per_day) map.work_hours_per_day = '8';
-  if (!map.overtime_rate) map.overtime_rate = '1.5';
-  if (!map.late_penalty_default) map.late_penalty_default = '0';
+  if (!map.standard_work_days || !Number.isFinite(Number(map.standard_work_days))) map.standard_work_days = '26';
+  if (!map.work_hours_per_day || !Number.isFinite(Number(map.work_hours_per_day))) map.work_hours_per_day = '8';
+  if (!map.overtime_rate || !Number.isFinite(Number(map.overtime_rate))) map.overtime_rate = '1.5';
+  if (!map.late_penalty_default || !Number.isFinite(Number(map.late_penalty_default))) map.late_penalty_default = '0';
   return map;
 }
 
@@ -251,9 +251,12 @@ function setSettingValue_(key, value) {
   const rows = readAll_(SHEET_NAMES.SETTINGS);
   const existing = rows.find(r => String(r.key) === String(key));
   if (existing) {
-    sh.getRange(existing._rowIndex, 2).setValue(String(value));
+    const cell = sh.getRange(existing._rowIndex, 2);
+    cell.setNumberFormat('@');
+    cell.setValue(String(value));
   } else {
-    sh.appendRow([String(key), String(value)]);
+    const nextRow = sh.getLastRow() + 1;
+    sh.getRange(nextRow, 1, 1, 2).setNumberFormat('@').setValues([[String(key), String(value)]]);
   }
   delete _SHEET_MEM[SHEET_NAMES.SETTINGS];
 }
