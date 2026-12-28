@@ -191,6 +191,10 @@ function readAll_(name) {
       }
       obj[h] = val;
     });
+    if (name === SHEET_NAMES.EMPLOYEES) {
+      const ph = String(obj.phone !== undefined ? obj.phone : '').trim();
+      obj.phone = /^[1-9]\d{8}$/.test(ph) ? ('0' + ph) : ph;
+    }
     return obj;
   });
   _SHEET_MEM[name] = rows;
@@ -201,7 +205,12 @@ function appendObject_(name, obj) {
   const sh = ensureSheet_(name);
   const headers = SCHEMA_HEADERS[name];
   const row = headers.map(h => (obj[h] !== undefined && obj[h] !== null ? obj[h] : ''));
-  sh.appendRow(row);
+  const nextRow = sh.getLastRow() + 1;
+  const phoneIdx = headers.indexOf('phone');
+  if (phoneIdx >= 0) {
+    sh.getRange(nextRow, phoneIdx + 1).setNumberFormat('@');
+  }
+  sh.getRange(nextRow, 1, 1, headers.length).setValues([row]);
   delete _SHEET_MEM[name];
 }
 
@@ -213,6 +222,10 @@ function updateRowById_(name, idVal, patch, idField) {
   const target = rows.find(r => String(r[keyField]) === String(idVal));
   if (!target) throw new Error('Không tìm thấy bản ghi #' + idVal + ' trong ' + name);
   const rowValues = headers.map(h => (patch[h] !== undefined ? patch[h] : target[h]));
+  const phoneIdx = headers.indexOf('phone');
+  if (phoneIdx >= 0) {
+    sh.getRange(target._rowIndex, phoneIdx + 1).setNumberFormat('@');
+  }
   sh.getRange(target._rowIndex, 1, 1, headers.length).setValues([rowValues]);
   delete _SHEET_MEM[name];
 }
