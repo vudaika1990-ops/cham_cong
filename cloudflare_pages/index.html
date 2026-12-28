@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chấm Công & Lương Pro — Since 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          boxShadow: { card: '0 8px 30px -12px rgba(15, 23, 42, 0.12)' }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ux-page: #F4F2EE; --ux-surface: #FFFFFF; --ux-surface-2: #F5F3EF; --ux-surface-3: #EAE7E1;
+      --ux-ink: #16151B; --ux-ink-2: #57535F; --ux-ink-3: #8E8A97;
+      --ux-line: rgba(22,21,27,.09); --ux-line-2: rgba(22,21,27,.17);
+      --ux-accent: #0D9488; --ux-accent-2: #0891B2; --ux-accent-soft: rgba(13,148,136,.12);
+      --ux-accent-ink: #FFFFFF; --ux-mint: #10B981; --ux-warn: #D97706; --ux-danger: #E11D48;
+      --ux-shadow: rgba(15,23,42,.12); --ux-shadow-strong: rgba(15,23,42,.24);
+      --ux-grad: linear-gradient(125deg,#0D9488,#0891B2 55%,#10B981);
+      --ux-ease: cubic-bezier(.2,.8,.2,1); --ux-spring: cubic-bezier(.34,1.45,.64,1);
+    }
+    html.dark {
+      color-scheme: dark;
+      --ux-page: #070B12; --ux-surface: #0F172A; --ux-surface-2: #1E293B; --ux-surface-3: #334155;
+      --ux-ink: #F8FAFC; --ux-ink-2: #CBD5E1; --ux-ink-3: #64748B;
+      --ux-line: rgba(255,255,255,.08); --ux-line-2: rgba(255,255,255,.16);
+      --ux-shadow: rgba(0,0,0,.45); --ux-shadow-strong: rgba(0,0,0,.72);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 520px at 10% -5%, rgba(13,148,136,.11), transparent 60%),
+        radial-gradient(760px 460px at 95% 5%, rgba(8,145,178,.10), transparent 55%),
+        var(--ux-page);
+      color: var(--ux-ink);
+      min-height: 100vh;
+    }
+    .lg-glass {
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+    html.dark .lg-glass {
+      background: rgba(15,23,42,.78);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Lucian #062 Login Card */
+    .u062 { position: relative; width: 100%; max-width: 380px; border-radius: 28px; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -30px var(--ux-shadow-strong); overflow: hidden; }
+    .u062.shake { animation: u062-no .48s cubic-bezier(.36,.07,.19,.97); }
+    @keyframes u062-no { 15%{transform:translateX(-8px)} 30%{transform:translateX(7px)} 45%{transform:translateX(-5px)} 60%{transform:translateX(4px)} 75%{transform:translateX(-2px)} }
+    .u062-logo { width: 46px; height: 46px; border-radius: 14px; background: var(--ux-grad); display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px; box-shadow: 0 10px 22px -10px rgba(13,148,136,.65); }
+    .u062-box { position: relative; display: flex; align-items: center; height: 50px; border-radius: 14px; background: var(--ux-surface-2); box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .22s, background-color .22s; }
+    .u062-box:focus-within { background: var(--ux-surface); box-shadow: inset 0 0 0 1.5px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft); }
+    .u062-f.bad .u062-box { box-shadow: inset 0 0 0 1.5px var(--ux-danger); }
+    .u062-box input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0 14px; background: none; font-size: 14.5px; font-weight: 600; color: var(--ux-ink); outline: none; }
+    .u062-go { position: relative; width: 100%; height: 50px; border: 0; border-radius: 16px; background: var(--ux-grad); color: #fff; font-size: 15px; font-weight: 800; transition: transform .2s, opacity .2s; cursor: pointer; }
+    .u062-go:active { transform: scale(.98); }
+    .u062-go.busy { opacity: .8; pointer-events: none; }
+
+    /* Lucian #429 Command-K Search */
+    .u429 { position: relative; width: 100%; max-width: 340px; }
+    .u429-f { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px 0 12px; border-radius: 12px; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line-2); cursor: text; transition: box-shadow .2s var(--ux-ease); }
+    .u429-f:focus-within { box-shadow: 0 0 0 1.5px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft); }
+    .u429-in { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: 13px; font-weight: 500; color: var(--ux-ink); }
+    .u429-kb { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--ux-surface-2); color: var(--ux-ink-3); border: 1px solid var(--ux-line); }
+    .u429-dd { position: absolute; left: 0; right: 0; top: 44px; z-index: 60; padding: 6px; border-radius: 14px; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line-2), 0 20px 40px -16px var(--ux-shadow-strong); display: none; }
+    .u429.is-open .u429-dd { display: block; }
+    .u429-o { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+    .u429-o:hover, .u429-o[aria-selected="true"] { background: var(--ux-accent-soft); color: var(--ux-ink); }
+
+    /* Lucian #426 Rolling Odometer */
+    .u426-n { display: inline-flex; align-items: center; height: 32px; line-height: 32px; font-variant-numeric: tabular-nums; }
+    .u426-n i { font-style: normal; }
+    .u426-col { display: block; height: 32px; overflow: hidden; }
+    .u426-col span { display: flex; flex-direction: column; transform: translate3d(0, calc(var(--d, 0) * -32px), 0); transition: transform .75s var(--ux-spring); }
+    .u426-col b { display: block; height: 32px; line-height: 32px; font-weight: inherit; }
+
+    /* Modal backdrop */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,.55); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-500/20">
+  <div id="app"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH KẾT NỐI GOOGLE APPS SCRIPT
+    // =========================================================================
+    const DEFAULT_GAS_URL = localStorage.getItem('cc_gas_url') || 'https://script.google.com/macros/s/AKfycbytjJPv5DTggvDR38rjMbPuCEPe1MzD_PIiMg_rcZp5cilopbW9QQjyVKRTchKkPnyI/exec';
+
+    const STATE = {
+      gasUrl: DEFAULT_GAS_URL,
+      auth: JSON.parse(localStorage.getItem('cc_auth') || 'null'),
+      user: null,
+      tab: 'dashboard',
+      attMode: 'daily', // 'daily' | 'matrix'
+      monthKey: new Date().toISOString().slice(0, 7),
+      selectedDate: new Date().toISOString().slice(0, 10),
+      deptFilter: '',
+      empSearch: '',
+      isMonthLocked: false,
+      settings: {},
+      employees: [],
+      attendance: [],
+      adjustments: [],
+      payroll: [],
+      users: [],
+      dailyDraft: {}, // { emp_id: { status, work_units, overtime_hours, late_minutes, note } }
+      lastSync: null,
+      loading: false,
+      modal: null,
+      confirmState: null,
+    };
+
+    const STATUS_META = {
+      full:         { label: 'Đủ công',    short: '✓',  units: 1,   cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' },
+      half:         { label: 'Nửa công',   short: '½',  units: 0.5, cls: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800' },
+      late:         { label: 'Đi muộn',    short: 'M',  units: 1,   cls: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800' },
+      paid_leave:   { label: 'Phép C.L',   short: 'P',  units: 1,   cls: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border-teal-200 dark:border-teal-800' },
+      unpaid_leave: { label: 'Nghỉ K.L',   short: 'K',  units: 0,   cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+      absent:       { label: 'Vắng K.P',   short: 'X',  units: 0,   cls: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800' },
+    };
+
+    const ADJ_META = {
+      bonus:     { label: 'Thưởng',        sign: '+', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' },
+      allowance: { label: 'Phụ cấp thêm',  sign: '+', cls: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300' },
+      penalty:   { label: 'Phạt',          sign: '-', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
+      advance:   { label: 'Tạm ứng lương', sign: '-', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
+    };
+
+    // =========================================================================
+    // HELPERS: ESCAPE, FORMAT, ĐỌC TIỀN BẰNG CHỮ TIẾNG VIỆT, TOAST, API
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function fmtVnd(n) {
+      return Math.round(Number(n || 0)).toLocaleString('vi-VN');
+    }
+    function docTienBangChu(so) {
+      const n = Math.round(Number(so || 0));
+      if (!Number.isFinite(n) || n <= 0) return '';
+      const chuSo = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+      const doc3 = (num, full) => {
+        const tram = Math.floor(num / 100), chuc = Math.floor((num % 100) / 10), donvi = num % 10;
+        let kq = '';
+        if (tram > 0 || full) kq += chuSo[tram] + ' trăm ';
+        if (chuc > 1) { kq += chuSo[chuc] + ' mươi '; if (donvi === 1) kq += 'mốt'; else if (donvi === 5) kq += 'lăm'; else if (donvi > 0) kq += chuSo[donvi]; }
+        else if (chuc === 1) { kq += 'mười '; if (donvi === 5) kq += 'lăm'; else if (donvi > 0) kq += chuSo[donvi]; }
+        else if (donvi > 0) { if (tram > 0 || full) kq += 'lẻ '; kq += chuSo[donvi]; }
+        return kq.trim();
+      };
+      const units = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ'];
+      let temp = n, i = 0, parts = [];
+      while (temp > 0 && i < units.length) {
+        const block = temp % 1000;
+        temp = Math.floor(temp / 1000);
+        if (block > 0) parts.unshift(doc3(block, temp > 0) + (units[i] ? ' ' + units[i] : ''));
+        i++;
+      }
+      const res = parts.join(' ').replace(/\s+/g, ' ').trim();
+      return res.charAt(0).toUpperCase() + res.slice(1) + ' đồng';
+    }
+
+    function toast(msg, type = 'success') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      const color = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warn'
+        ? 'bg-amber-500 text-white'
+        : 'bg-slate-900 dark:bg-emerald-600 text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${color}`;
+      el.innerHTML = `<span>${esc(msg)}</span><button class="opacity-75 hover:opacity-100" onclick="this.parentElement.remove()">✕</button>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function asyncConfirm({ title, message, confirmLabel = 'Xác nhận', danger = false }) {
+      return new Promise(resolve => {
+        STATE.confirmState = { title, message, confirmLabel, danger, resolve };
+        render();
+      });
+    }
+    function closeConfirm(res) {
+      if (STATE.confirmState) {
+        const r = STATE.confirmState.resolve;
+        STATE.confirmState = null;
+        render();
+        r(res);
+      }
+    }
+
+    async function apiCall(action, args = []) {
+      if (!STATE.gasUrl || STATE.gasUrl.includes('__GAS_URL')) {
+        throw new Error('Chưa cấu hình URL Google Apps Script!');
+      }
+      const res = await fetch(STATE.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, args }),
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Lỗi máy chủ Apps Script');
+      return json.data;
+    }
+
+    async function loadAppData(silent = false) {
+      if (!STATE.auth) return render();
+      if (!silent) { STATE.loading = true; render(); }
+      try {
+        const data = await apiCall('getInitialAppData', [STATE.auth, STATE.monthKey]);
+        if (data.auth_required) {
+          STATE.auth = null;
+          STATE.user = null;
+          localStorage.removeItem('cc_auth');
+          STATE.loading = false;
+          render();
+          return;
+        }
+        STATE.user = data.user;
+        STATE.monthKey = data.month_key;
+        STATE.isMonthLocked = data.is_month_locked;
+        STATE.settings = data.settings || {};
+        STATE.employees = data.employees || [];
+        STATE.attendance = data.attendance || [];
+        STATE.adjustments = data.adjustments || [];
+        STATE.payroll = data.payroll || [];
+        STATE.users = data.users || [];
+        STATE.lastSync = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        syncDailyDraftFromAttendance();
+      } catch (err) {
+        if (!silent) toast(err.message, 'error');
+      } finally {
+        STATE.loading = false;
+        render();
+      }
+    }
+
+    function syncDailyDraftFromAttendance() {
+      const dateAtt = STATE.attendance.filter(a => a.work_date === STATE.selectedDate);
+      const draft = {};
+      STATE.employees.filter(e => Number(e.is_active) === 1).forEach(e => {
+        const ex = dateAtt.find(a => Number(a.emp_id) === Number(e.id));
+        draft[e.id] = ex ? {
+          status: ex.status || 'full',
+          work_units: ex.work_units,
+          overtime_hours: Number(ex.overtime_hours || 0),
+          late_minutes: Number(ex.late_minutes || 0),
+          note: ex.note || '',
+        } : {
+          status: 'full',
+          work_units: 1,
+          overtime_hours: 0,
+          late_minutes: 0,
+          note: '',
+          _unsaved: true,
+        };
+      });
+      STATE.dailyDraft = draft;
+    }
+
+    // =========================================================================
+    // LOGIN & LOGOUT (#062)
+    // =========================================================================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const form = e.target;
+      const username = form.username.value.trim();
+      const password = form.password.value;
+      const btn = form.querySelector('.u062-go');
+      const card = form.closest('.u062');
+      const errBox = document.getElementById('login-err');
+      if (!username || !password) {
+        errBox.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+        return;
+      }
+      btn.classList.add('busy');
+      btn.textContent = 'Đang xác thực...';
+      errBox.textContent = '';
+      try {
+        const res = await apiCall('loginUser', [username, password]);
+        STATE.auth = { username, password };
+        STATE.user = res.user;
+        localStorage.setItem('cc_auth', JSON.stringify(STATE.auth));
+        toast('Đăng nhập thành công!');
+        await loadAppData();
+      } catch (err) {
+        btn.classList.remove('busy');
+        btn.textContent = 'Đăng nhập';
+        errBox.textContent = err.message;
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      }
+    }
+
+    function logout() {
+      STATE.auth = null;
+      STATE.user = null;
+      localStorage.removeItem('cc_auth');
+      render();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('cc_theme', isDark ? 'dark' : 'light');
+    }
+    if (localStorage.getItem('cc_theme') === 'dark') document.documentElement.classList.add('dark');
+
+    // =========================================================================
+    // ODOMETER (#426)
+    // =========================================================================
+    function renderOdometer(valStr) {
+      const chars = String(valStr ?? '0').split('');
+      return `<span class="u426-n" aria-label="${esc(valStr)}">${chars.map(ch => {
+        if (/\d/.test(ch)) {
+          const digs = '01234567890123456789'.split('').map(d => `<b>${d}</b>`).join('');
+          return `<span class="u426-col" aria-hidden="true"><span data-d="${ch}">${digs}</span></span>`;
+        }
+        return `<i aria-hidden="true">${ch === ' ' ? '&nbsp;' : esc(ch)}</i>`;
+      }).join('')}</span>`;
+    }
+    function initOdometers() {
+      document.querySelectorAll('.u426-col > span').forEach(sp => {
+        const d = Number(sp.getAttribute('data-d') || 0);
+        requestAnimationFrame(() => sp.style.setProperty('--d', d + 10));
+      });
+    }
+
+    // =========================================================================
+    // BUSINESS ACTIONS
+    // =========================================================================
+    function isManagerOrAdmin() {
+      return STATE.user && (STATE.user.role === 'admin' || STATE.user.role === 'manager');
+    }
+    function isAdmin() {
+      return STATE.user && STATE.user.role === 'admin';
+    }
+
+    function changeMonth(newMonth) {
+      if (!newMonth || newMonth === STATE.monthKey) return;
+      STATE.monthKey = newMonth;
+      if (!STATE.selectedDate.startsWith(newMonth)) {
+        STATE.selectedDate = newMonth + '-01';
+      }
+      loadAppData();
+    }
+
+    function changeSelectedDate(newDate) {
+      if (!newDate) return;
+      STATE.selectedDate = newDate;
+      const m = newDate.slice(0, 7);
+      if (m !== STATE.monthKey) {
+        STATE.monthKey = m;
+        loadAppData();
+      } else {
+        syncDailyDraftFromAttendance();
+        render();
+      }
+    }
+
+    function setDraftStatus(empId, status) {
+      const d = STATE.dailyDraft[empId] || { overtime_hours: 0, late_minutes: 0, note: '' };
+      d.status = status;
+      d.work_units = STATUS_META[status]?.units ?? 1;
+      STATE.dailyDraft[empId] = d;
+      render();
+    }
+
+    function markAllFullToday() {
+      STATE.employees.filter(e => Number(e.is_active) === 1).forEach(e => {
+        const d = STATE.dailyDraft[e.id] || { overtime_hours: 0, late_minutes: 0, note: '' };
+        d.status = 'full';
+        d.work_units = 1;
+        STATE.dailyDraft[e.id] = d;
+      });
+      render();
+      toast('Đã chọn "Đủ công" cho toàn bộ nhân viên — bấm Lưu để ghi nhận!', 'warn');
+    }
+
+    async function saveDailyBatch() {
+      const entries = Object.keys(STATE.dailyDraft).map(eid => {
+        const d = STATE.dailyDraft[eid];
+        const otEl = document.getElementById(`ot-${eid}`);
+        const lateEl = document.getElementById(`late-${eid}`);
+        const noteEl = document.getElementById(`note-${eid}`);
+        return {
+          emp_id: Number(eid),
+          status: d.status,
+          work_units: d.work_units,
+          overtime_hours: otEl ? Number(otEl.value || 0) : Number(d.overtime_hours || 0),
+          late_minutes: lateEl ? Number(lateEl.value || 0) : Number(d.late_minutes || 0),
+          note: noteEl ? noteEl.value.trim() : (d.note || ''),
+        };
+      });
+      try {
+        const res = await apiCall('saveDailyAttendanceBatch', [{ work_date: STATE.selectedDate, entries }, STATE.auth]);
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    async function saveMatrixCell(empId, workDate, status, otHours, lateMins, note) {
+      try {
+        const res = await apiCall('saveAttendanceEntry', [{
+          emp_id: empId, work_date: workDate, status, overtime_hours: otHours, late_minutes: lateMins, note
+        }, STATE.auth]);
+        STATE.modal = null;
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    async function deleteEmp(id) {
+      const emp = STATE.employees.find(e => Number(e.id) === Number(id));
+      const ok = await asyncConfirm({
+        title: `Xóa nhân viên ${emp ? emp.full_name : '#' + id}?`,
+        message: 'Chỉ xóa được nhân viên chưa phát sinh dữ liệu chấm công hoặc thưởng/phạt.',
+        confirmLabel: 'Xóa nhân viên',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await apiCall('deleteEmployeeById', [id, STATE.auth]);
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function deleteAdj(id) {
+      const adj = STATE.adjustments.find(a => Number(a.id) === Number(id));
+      const ok = await asyncConfirm({
+        title: `Xóa khoản ${adj ? adj.emp_name : '#' + id}?`,
+        message: 'Số liệu bảng lương tháng sẽ được cập nhật lại ngay.',
+        confirmLabel: 'Xóa khoản này',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await apiCall('deleteAdjustmentById', [id, STATE.auth]);
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function deleteUser(id) {
+      const usr = STATE.users.find(u => Number(u.id) === Number(id));
+      const ok = await asyncConfirm({
+        title: `Xóa tài khoản "${usr ? usr.username : '#' + id}"?`,
+        message: 'Tài khoản này sẽ không thể đăng nhập nữa.',
+        confirmLabel: 'Xóa tài khoản',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await apiCall('deleteUserById', [id, STATE.auth]);
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function toggleLockMonth() {
+      const nextLock = !STATE.isMonthLocked;
+      const ok = await asyncConfirm({
+        title: nextLock ? `Chốt công & khóa sổ tháng ${STATE.monthKey}?` : `Mở khóa bảng công tháng ${STATE.monthKey}?`,
+        message: nextLock ? 'Sau khi chốt, không thể sửa chấm công hay thưởng/phạt trong tháng này.' : 'Cho phép chỉnh sửa lại chấm công & điều chỉnh lương của tháng này.',
+        confirmLabel: nextLock ? 'Chốt & Khóa sổ' : 'Mở khóa',
+        danger: nextLock,
+      });
+      if (!ok) return;
+      try {
+        const res = await apiCall('togglePayrollLock', [{ month_key: STATE.monthKey, is_locked: nextLock }, STATE.auth]);
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    function exportCsv(filename, headers, rows) {
+      const csvRows = [headers.join(',')].concat(rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')));
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPayrollCsv() {
+      const headers = ['Mã NV','Họ Tên','Bộ Phận','Chức Vụ','Lương Cơ Bản','Tổng Công','Giờ OT','Lương Công','Lương OT','Phụ Cấp CĐ','Thưởng','Phụ Cấp Thêm','Phạt','Tạm Ứng','Thực Lĩnh'];
+      const rows = STATE.payroll.map(p => [
+        p.emp_code, p.full_name, p.department, p.position, p.base_salary,
+        p.total_work_units, p.total_ot_hours, p.work_salary, p.ot_salary,
+        p.fixed_allowance, p.bonus, p.extra_allowance, p.penalty, p.advance, p.net_salary
+      ]);
+      exportCsv(`BangLuong_${STATE.monthKey}.csv`, headers, rows);
+      toast(`Đã xuất file BangLuong_${STATE.monthKey}.csv`);
+    }
+
+    function exportAttendanceCsv() {
+      const [y, m] = STATE.monthKey.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const headers = ['Mã NV','Họ Tên','Bộ Phận', ...Array.from({length: daysInMonth}, (_, i) => `Ngày ${i+1}`), 'Tổng Công','Tổng OT (h)'];
+      const rows = STATE.employees.map(emp => {
+        const dayVals = Array.from({length: daysInMonth}, (_, i) => {
+          const d = `${STATE.monthKey}-${String(i+1).padStart(2,'0')}`;
+          const rec = STATE.attendance.find(a => Number(a.emp_id) === Number(emp.id) && a.work_date === d);
+          return rec ? (STATUS_META[rec.status]?.short || '') : '';
+        });
+        const pr = STATE.payroll.find(p => Number(p.emp_id) === Number(emp.id));
+        return [emp.emp_code, emp.full_name, emp.department, ...dayVals, pr ? pr.total_work_units : 0, pr ? pr.total_ot_hours : 0];
+      });
+      exportCsv(`BangChamCong_${STATE.monthKey}.csv`, headers, rows);
+      toast(`Đã xuất file BangChamCong_${STATE.monthKey}.csv`);
+    }
+
+    // =========================================================================
+    // RENDER VIEWS
+    // =========================================================================
+    function renderLogin() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <div class="u062 p-7">
+            <div class="u062-logo">CC</div>
+            <h1 class="mt-4 text-2xl font-extrabold tracking-tight">Chấm Công & Lương</h1>
+            <p class="text-xs text-slate-500 mt-1 mb-6">Đăng nhập để quản lý bảng công, tăng ca và lương tháng</p>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <div class="u062-f">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tên đăng nhập</label>
+                <div class="u062-box"><input name="username" type="text" autocomplete="username" placeholder="Nhập tài khoản" /></div>
+              </div>
+              <div class="u062-f">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Mật khẩu</label>
+                <div class="u062-box">
+                  <input id="login-pw" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" />
+                  <button type="button" onclick="const i=document.getElementById('login-pw');i.type=i.type==='password'?'text':'password'" class="px-3 text-xs font-bold text-slate-400 hover:text-slate-700">Hiện</button>
+                </div>
+              </div>
+              <div id="login-err" class="text-xs font-semibold text-rose-600 min-h-[16px]"></div>
+              <button type="submit" class="u062-go">Đăng nhập</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const activeEmps = STATE.employees.filter(e => Number(e.is_active) === 1);
+      const totalWorkUnits = STATE.payroll.reduce((s, p) => s + Number(p.total_work_units || 0), 0);
+      const totalOt = STATE.payroll.reduce((s, p) => s + Number(p.total_ot_hours || 0), 0);
+      const totalNetPayroll = STATE.payroll.reduce((s, p) => s + Number(p.net_salary || 0), 0);
+      const todayAtt = STATE.attendance.filter(a => a.work_date === STATE.selectedDate);
+      const checkedToday = todayAtt.length;
+      const lateList = STATE.attendance.filter(a => a.status === 'late' || Number(a.late_minutes || 0) > 0).slice(0, 8);
+
+      const depts = {};
+      STATE.payroll.forEach(p => {
+        const d = p.department || 'Chưa phân bộ phận';
+        if (!depts[d]) depts[d] = { count: 0, units: 0, net: 0 };
+        depts[d].count += 1;
+        depts[d].units += Number(p.total_work_units || 0);
+        depts[d].net += Number(p.net_salary || 0);
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tổng Quan Chấm Công & Lương</h1>
+              <p class="text-xs text-slate-500 mt-0.5">${esc(STATE.settings.company_name || 'Chấm Công Pro')} — Kỳ tháng <b>${esc(STATE.monthKey)}</b> ${STATE.isMonthLocked ? '🔒 Đã chốt sổ' : '🟢 Đang mở'}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${isManagerOrAdmin() ? `<button onclick="STATE.tab='attendance';STATE.attMode='daily';render()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-xs">✓ Chấm Công Hôm Nay</button>` : ''}
+              <button onclick="STATE.tab='payroll';render()" class="px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold rounded-xl">💰 Xem Bảng Lương</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div onclick="STATE.tab='employees';render()" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-card cursor-pointer hover:border-teal-400 flex flex-col justify-between gap-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Nhân Sự Đang Làm</div>
+              <div class="flex items-baseline gap-2 text-2xl font-extrabold text-teal-600">${renderOdometer(activeEmps.length)}<span class="text-base font-bold">nhân viên</span></div>
+              <div class="text-xs text-slate-500 flex justify-between"><span>Đã chấm ngày ${esc(STATE.selectedDate.slice(5))}</span><b class="text-slate-700 dark:text-slate-300">${checkedToday}/${activeEmps.length}</b></div>
+            </div>
+            <div onclick="STATE.tab='attendance';render()" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-card cursor-pointer hover:border-emerald-400 flex flex-col justify-between gap-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Tổng Công Tháng ${esc(STATE.monthKey.slice(5))}</div>
+              <div class="flex items-baseline gap-2 text-2xl font-extrabold text-emerald-600">${renderOdometer(Math.round(totalWorkUnits * 10) / 10)}<span class="text-base font-bold">công</span></div>
+              <div class="text-xs text-slate-500">Chuẩn tháng: ${esc(STATE.settings.standard_work_days || 26)} công/người</div>
+            </div>
+            <div onclick="STATE.tab='attendance';render()" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-card cursor-pointer hover:border-cyan-400 flex flex-col justify-between gap-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Tổng Giờ Tăng Ca (OT)</div>
+              <div class="flex items-baseline gap-2 text-2xl font-extrabold text-cyan-600">${renderOdometer(Math.round(totalOt * 10) / 10)}<span class="text-base font-bold">giờ</span></div>
+              <div class="text-xs text-slate-500">Hệ số tăng ca: ×${esc(STATE.settings.overtime_rate || 1.5)}</div>
+            </div>
+            <div onclick="STATE.tab='payroll';render()" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-card cursor-pointer hover:border-amber-400 flex flex-col justify-between gap-2.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Quỹ Lương Thực Lĩnh</div>
+              <div class="text-2xl font-extrabold text-amber-600">${renderOdometer(fmtVnd(totalNetPayroll) + ' đ')}</div>
+              <div class="text-xs text-slate-500">Đã trừ tạm ứng & phạt</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="text-sm font-bold">🏢 Tổng Hợp Theo Bộ Phận</h2>
+                <span class="text-xs text-slate-400">Tháng ${esc(STATE.monthKey)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${Object.keys(depts).length === 0 ? '<div class="p-6 text-center text-xs text-slate-400">Chưa có dữ liệu nhân sự.</div>' : Object.entries(depts).map(([dName, info]) => `
+                  <div class="px-5 py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold">${esc(dName)}</div>
+                      <div class="text-xs text-slate-500">${info.count} nhân sự • ${Math.round(info.units * 10)/10} công</div>
+                    </div>
+                    <div class="text-sm font-extrabold text-teal-600">${fmtVnd(info.net)} đ</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="text-sm font-bold">⏰ Ghi Nhận Đi Muộn Gần Đây</h2>
+                <button onclick="STATE.tab='attendance';STATE.attMode='matrix';render()" class="text-xs font-semibold text-teal-600">Xem bảng công →</button>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${lateList.length === 0 ? '<div class="p-6 text-center text-xs text-slate-400">Tháng này chưa ghi nhận trường hợp đi muộn nào.</div>' : lateList.map(a => `
+                  <div class="px-5 py-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold">${esc(a.emp_name)} <span class="text-xs font-normal text-slate-400">(${esc(a.emp_code)})</span></div>
+                      <div class="text-xs text-slate-500">Ngày ${esc(a.work_date)} ${a.note ? '• ' + esc(a.note) : ''}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-700">${Number(a.late_minutes || 0)} phút</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAttendance() {
+      const activeEmps = STATE.employees.filter(e => Number(e.is_active) === 1 && (!STATE.deptFilter || e.department === STATE.deptFilter));
+      const depts = [...new Set(STATE.employees.map(e => e.department).filter(Boolean))];
+      const [y, m] = STATE.monthKey.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold">Quản Lý Chấm Công Tập Trung</h1>
+              <p class="text-xs text-slate-500">Chấm công theo ngày cho toàn bộ nhân viên hoặc xem ma trận công tháng</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1">
+                <button onclick="STATE.attMode='daily';render()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${STATE.attMode==='daily' ? 'bg-white dark:bg-slate-900 shadow-xs text-teal-600' : 'text-slate-600 dark:text-slate-300'}">📋 Theo Ngày</button>
+                <button onclick="STATE.attMode='matrix';render()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${STATE.attMode==='matrix' ? 'bg-white dark:bg-slate-900 shadow-xs text-teal-600' : 'text-slate-600 dark:text-slate-300'}">📅 Bảng Công Tháng</button>
+              </div>
+              <select onchange="STATE.deptFilter=this.value;render()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold">
+                <option value="">Tất cả bộ phận</option>
+                ${depts.map(d => `<option value="${esc(d)}" ${STATE.deptFilter===d?'selected':''}>${esc(d)}</option>`).join('')}
+              </select>
+              <button onclick="exportAttendanceCsv()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-50">⬇ Xuất CSV</button>
+            </div>
+          </div>
+
+          ${STATE.attMode === 'daily' ? `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <label class="text-xs font-bold text-slate-500">Ngày chấm công:</label>
+                <input type="date" value="${esc(STATE.selectedDate)}" onchange="changeSelectedDate(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold" />
+                ${STATE.isMonthLocked ? '<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">🔒 Tháng đã khóa</span>' : ''}
+              </div>
+              ${isManagerOrAdmin() && !STATE.isMonthLocked ? `
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="markAllFullToday()" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">✓ Chấm Đủ Công Tất Cả</button>
+                  <button onclick="saveDailyBatch()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">💾 Lưu Bảng Chấm Công</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-400">
+                    <th class="px-4 py-3">Nhân Viên</th>
+                    <th class="px-4 py-3">Trạng Thái Công</th>
+                    <th class="px-3 py-3 w-24">Tăng ca (h)</th>
+                    <th class="px-3 py-3 w-24">Muộn (phút)</th>
+                    <th class="px-4 py-3">Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                  ${activeEmps.map(emp => {
+                    const d = STATE.dailyDraft[emp.id] || { status: 'full', overtime_hours: 0, late_minutes: 0, note: '' };
+                    return `
+                      <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td class="px-4 py-3">
+                          <div class="font-bold text-sm">${esc(emp.full_name)}</div>
+                          <div class="text-[11px] text-slate-400">${esc(emp.emp_code)} • ${esc(emp.department || '—')}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                          <div class="flex flex-wrap gap-1">
+                            ${Object.entries(STATUS_META).map(([k, meta]) => `
+                              <button type="button" ${!isManagerOrAdmin() || STATE.isMonthLocked ? 'disabled' : ''} onclick="setDraftStatus(${emp.id}, '${k}')"
+                                class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${d.status === k ? meta.cls + ' ring-2 ring-teal-500/40' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50'}">
+                                ${meta.label}
+                              </button>
+                            `).join('')}
+                          </div>
+                        </td>
+                        <td class="px-3 py-3"><input id="ot-${emp.id}" type="number" min="0" max="16" step="0.5" value="${Number(d.overtime_hours || 0)}" ${!isManagerOrAdmin() || STATE.isMonthLocked ? 'disabled' : ''} class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-center" /></td>
+                        <td class="px-3 py-3"><input id="late-${emp.id}" type="number" min="0" max="300" step="5" value="${Number(d.late_minutes || 0)}" ${!isManagerOrAdmin() || STATE.isMonthLocked ? 'disabled' : ''} class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-center" /></td>
+                        <td class="px-4 py-3"><input id="note-${emp.id}" type="text" value="${esc(d.note || '')}" placeholder="Ghi chú..." ${!isManagerOrAdmin() || STATE.isMonthLocked ? 'disabled' : ''} class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" /></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card p-4 space-y-3">
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                ${Object.entries(STATUS_META).map(([k, meta]) => `<span class="px-2 py-0.5 rounded-md border font-bold ${meta.cls}">${meta.short}: ${meta.label}</span>`).join('')}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-400">
+                      <th class="px-3 py-2 text-left sticky left-0 bg-white dark:bg-slate-900 z-10 min-w-[160px]">Nhân Viên</th>
+                      ${Array.from({length: daysInMonth}, (_, i) => `<th class="px-1.5 py-2 min-w-[30px]">${i+1}</th>`).join('')}
+                      <th class="px-3 py-2 font-bold text-teal-600">Công</th>
+                      <th class="px-3 py-2 font-bold text-cyan-600">OT</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${activeEmps.map(emp => {
+                      const pr = STATE.payroll.find(p => Number(p.emp_id) === Number(emp.id));
+                      return `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <td class="px-3 py-2 text-left sticky left-0 bg-white dark:bg-slate-900 z-10">
+                            <div class="font-bold truncate max-w-[150px]">${esc(emp.full_name)}</div>
+                            <div class="text-[10px] text-slate-400">${esc(emp.emp_code)}</div>
+                          </td>
+                          ${Array.from({length: daysInMonth}, (_, i) => {
+                            const d = `${STATE.monthKey}-${String(i+1).padStart(2,'0')}`;
+                            const rec = STATE.attendance.find(a => Number(a.emp_id) === Number(emp.id) && a.work_date === d);
+                            const meta = rec ? STATUS_META[rec.status] : null;
+                            return `<td class="p-0.5"><button ${!isManagerOrAdmin() || STATE.isMonthLocked ? 'disabled' : ''} onclick="openMatrixModal(${emp.id}, '${d}')" class="w-7 h-7 rounded-lg text-[11px] font-extrabold border ${meta ? meta.cls : 'border-transparent text-slate-300 hover:border-slate-300'}">${meta ? meta.short : '·'}</button></td>`;
+                          }).join('')}
+                          <td class="px-3 py-2 font-extrabold text-teal-600">${pr ? pr.total_work_units : 0}</td>
+                          <td class="px-3 py-2 font-bold text-cyan-600">${pr ? pr.total_ot_hours : 0}h</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderPayroll() {
+      const totalNet = STATE.payroll.reduce((s, p) => s + Number(p.net_salary || 0), 0);
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold">Bảng Lương & Thưởng / Phạt — Tháng ${esc(STATE.monthKey)}</h1>
+              <p class="text-xs text-slate-500">Tổng thực lĩnh kỳ này: <b class="text-teal-600 text-sm">${fmtVnd(totalNet)} đ</b></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${isManagerOrAdmin() && !STATE.isMonthLocked ? `<button onclick="openAdjModal()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">+ Thưởng / Phạt / Tạm Ứng</button>` : ''}
+              ${isAdmin() ? `<button onclick="toggleLockMonth()" class="px-3.5 py-2 rounded-xl text-xs font-bold ${STATE.isMonthLocked ? 'bg-amber-100 text-amber-800' : 'bg-slate-900 text-white dark:bg-slate-700'}">${STATE.isMonthLocked ? '🔓 Mở Khóa Tháng' : '🔒 Chốt Công & Khóa Tháng'}</button>` : ''}
+              <button onclick="exportPayrollCsv()" class="px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold rounded-xl">⬇ Xuất CSV Lương</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[920px]">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-400">
+                  <th class="px-4 py-3">Nhân Viên</th>
+                  <th class="px-3 py-3 text-right">Lương C.B</th>
+                  <th class="px-3 py-3 text-center">Công</th>
+                  <th class="px-3 py-3 text-center">OT</th>
+                  <th class="px-3 py-3 text-right">Lương Công + OT</th>
+                  <th class="px-3 py-3 text-right">Phụ Cấp & Thưởng</th>
+                  <th class="px-3 py-3 text-right">Phạt & Tạm Ứng</th>
+                  <th class="px-4 py-3 text-right">Thực Lĩnh</th>
+                  <th class="px-3 py-3 text-center">Phiếu</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                ${STATE.payroll.map(p => `
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="px-4 py-3">
+                      <div class="font-bold text-sm">${esc(p.full_name)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(p.emp_code)} • ${esc(p.department || '—')}</div>
+                    </td>
+                    <td class="px-3 py-3 text-right font-semibold">${fmtVnd(p.base_salary)}</td>
+                    <td class="px-3 py-3 text-center font-bold text-teal-600">${p.total_work_units}</td>
+                    <td class="px-3 py-3 text-center font-bold text-cyan-600">${p.total_ot_hours}h</td>
+                    <td class="px-3 py-3 text-right font-semibold">${fmtVnd(p.work_salary + p.ot_salary)}</td>
+                    <td class="px-3 py-3 text-right text-emerald-600 font-semibold">+${fmtVnd(p.fixed_allowance + p.extra_allowance + p.bonus)}</td>
+                    <td class="px-3 py-3 text-right text-rose-600 font-semibold">-${fmtVnd(p.penalty + p.advance)}</td>
+                    <td class="px-4 py-3 text-right font-extrabold text-sm text-slate-900 dark:text-white">${fmtVnd(p.net_salary)} đ</td>
+                    <td class="px-3 py-3 text-center"><button onclick="openPayslipModal(${p.emp_id})" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-bold">Xem</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <h2 class="text-sm font-bold">💳 Chi Tiết Thưởng / Phạt / Tạm Ứng Tháng ${esc(STATE.monthKey)}</h2>
+              <span class="text-xs text-slate-400">${STATE.adjustments.length} khoản</span>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              ${STATE.adjustments.length === 0 ? '<div class="p-6 text-center text-slate-400">Chưa có khoản thưởng, phạt hay tạm ứng nào trong tháng.</div>' : STATE.adjustments.map(a => {
+                const m = ADJ_META[a.adj_type] || ADJ_META.bonus;
+                return `
+                  <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span class="px-2 py-0.5 rounded-md font-bold text-[11px] mr-2 ${m.cls}">${m.label}</span>
+                      <span class="font-bold text-sm">${esc(a.emp_name)}</span>
+                      <span class="text-slate-400 ml-1">(${esc(a.adj_date)})</span>
+                      ${a.reason ? `<div class="text-slate-500 mt-0.5">${esc(a.reason)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-extrabold text-sm ${m.sign==='+'?'text-emerald-600':'text-rose-600'}">${m.sign}${fmtVnd(a.amount)} đ</span>
+                      ${isManagerOrAdmin() && !STATE.isMonthLocked ? `<button onclick="deleteAdj(${a.id})" class="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg font-semibold">Xóa</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmployees() {
+      const q = STATE.empSearch.trim().toLowerCase();
+      const list = STATE.employees.filter(e => !q || e.full_name.toLowerCase().includes(q) || e.emp_code.toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q));
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold">Hồ Sơ Nhân Sự (${list.length})</h1>
+              <p class="text-xs text-slate-500">Quản lý mã nhân viên, mức lương cơ bản, phụ cấp cố định & hạn mức tạm ứng</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" value="${esc(STATE.empSearch)}" oninput="STATE.empSearch=this.value;render()" placeholder="Tìm tên, mã NV, bộ phận..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              ${isManagerOrAdmin() ? `<button onclick="openEmpModal()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">+ Thêm Nhân Viên</button>` : ''}
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-400">
+                  <th class="px-4 py-3">Mã / Họ Tên</th>
+                  <th class="px-3 py-3">Bộ Phận / Chức Vụ</th>
+                  <th class="px-3 py-3 text-right">Lương Cơ Bản</th>
+                  <th class="px-3 py-3 text-right">Phụ Cấp CĐ</th>
+                  <th class="px-3 py-3 text-right">Hạn Mức Ứng</th>
+                  <th class="px-3 py-3 text-center">Trạng Thái</th>
+                  ${isManagerOrAdmin() ? '<th class="px-4 py-3 text-center">Thao Tác</th>' : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                ${list.map(e => `
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="px-4 py-3">
+                      <div class="font-bold text-sm">${esc(e.full_name)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(e.emp_code)} ${e.phone ? '• ' + esc(e.phone) : ''}</div>
+                    </td>
+                    <td class="px-3 py-3">
+                      <div class="font-semibold">${esc(e.department || '—')}</div>
+                      <div class="text-[11px] text-slate-400">${esc(e.position || '')}</div>
+                    </td>
+                    <td class="px-3 py-3 text-right font-bold">${fmtVnd(e.base_salary)} đ</td>
+                    <td class="px-3 py-3 text-right font-semibold text-teal-600">${fmtVnd(e.allowance)} đ</td>
+                    <td class="px-3 py-3 text-right text-slate-500">${fmtVnd(e.advance_limit)} đ</td>
+                    <td class="px-3 py-3 text-center">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${Number(e.is_active)===1 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${Number(e.is_active)===1 ? 'Đang làm' : 'Đã nghỉ'}</span>
+                    </td>
+                    ${isManagerOrAdmin() ? `
+                      <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <button onclick="openEmpModal(${e.id})" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg font-semibold mr-1">Sửa</button>
+                        ${isAdmin() ? `<button onclick="deleteEmp(${e.id})" class="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg font-semibold">Xóa</button>` : ''}
+                      </td>
+                    ` : ''}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      if (!isAdmin()) return '<div class="p-8 text-center text-sm text-slate-500">Chỉ Quản trị viên (Admin) mới có quyền truy cập mục Cài Đặt.</div>';
+      return `
+        <div class="space-y-6 max-w-4xl">
+          <h1 class="text-xl font-extrabold">Cài Đặt Hệ Thống Chấm Công & Lương</h1>
+
+          <form onsubmit="submitSettings(event)" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card p-5 space-y-4">
+            <h2 class="text-sm font-bold">⚙️ Tham Số Tính Công & Tăng Ca</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div><label class="font-bold block mb-1">Tên đơn vị hiển thị</label><input name="company_name" value="${esc(STATE.settings.company_name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Ngày công chuẩn / tháng</label><input name="standard_work_days" type="number" min="1" max="31" value="${esc(STATE.settings.standard_work_days || 26)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Số giờ chuẩn / ngày</label><input name="work_hours_per_day" type="number" min="1" max="24" value="${esc(STATE.settings.work_hours_per_day || 8)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Hệ số lương tăng ca (OT)</label><input name="overtime_rate" type="number" step="0.1" min="1" max="5" value="${esc(STATE.settings.overtime_rate || 1.5)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+            </div>
+            <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">💾 Lưu Tham Số</button>
+          </form>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">👥 Tài Khoản Đăng Nhập (${STATE.users.length})</h2>
+              <button onclick="openUserModal()" class="px-3 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-xl">+ Tạo Tài Khoản</button>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              ${STATE.users.map(u => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-bold">${esc(u.full_name)}</span> <span class="text-slate-400">(@${esc(u.username)})</span>
+                    <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800">${esc(u.role.toUpperCase())}</span>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button onclick="openUserModal(${u.id})" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg">Sửa</button>
+                    <button onclick="deleteUser(${u.id})" class="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg">Xóa</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-rose-50/70 dark:bg-rose-950/20 rounded-2xl border border-rose-200 dark:border-rose-900 p-5 space-y-3">
+            <h2 class="text-sm font-bold text-rose-700 dark:text-rose-400">🧹 Làm Sạch Dữ Liệu Mẫu</h2>
+            <p class="text-xs text-rose-600 dark:text-rose-300">Xóa toàn bộ chấm công, thưởng/phạt và khóa tháng để bắt đầu vận hành thực tế (tự động sao lưu Google Sheet lên Drive).</p>
+            <button onclick="openResetModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl">Xóa Dữ Liệu Mẫu...</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODALS
+    // =========================================================================
+    function openEmpModal(id = null) {
+      const emp = id ? STATE.employees.find(e => Number(e.id) === Number(id)) : null;
+      STATE.modal = { type: 'emp', emp };
+      render();
+    }
+    function openAdjModal() {
+      STATE.modal = { type: 'adj' };
+      render();
+    }
+    function openMatrixModal(empId, workDate) {
+      const emp = STATE.employees.find(e => Number(e.id) === Number(empId));
+      const rec = STATE.attendance.find(a => Number(a.emp_id) === Number(empId) && a.work_date === workDate);
+      STATE.modal = { type: 'matrix', emp, workDate, rec };
+      render();
+    }
+    function openPayslipModal(empId) {
+      const pr = STATE.payroll.find(p => Number(p.emp_id) === Number(empId));
+      STATE.modal = { type: 'payslip', pr };
+      render();
+    }
+    function openUserModal(id = null) {
+      const usr = id ? STATE.users.find(u => Number(u.id) === Number(id)) : null;
+      STATE.modal = { type: 'user', usr };
+      render();
+    }
+    function openResetModal() {
+      STATE.modal = { type: 'reset' };
+      render();
+    }
+
+    async function submitEmpModal(e) {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const res = await apiCall('saveEmployee', [{
+          id: f.id.value || null,
+          emp_code: f.emp_code.value,
+          full_name: f.full_name.value,
+          department: f.department.value,
+          position: f.position.value,
+          phone: f.phone.value,
+          base_salary: Number(f.base_salary.value || 0),
+          allowance: Number(f.allowance.value || 0),
+          advance_limit: Number(f.advance_limit.value || 0),
+          is_active: f.is_active ? Number(f.is_active.value) : 1,
+        }, STATE.auth]);
+        STATE.modal = null;
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function submitAdjModal(e) {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const res = await apiCall('saveAdjustment', [{
+          emp_id: Number(f.emp_id.value),
+          adj_date: f.adj_date.value,
+          month_key: STATE.monthKey,
+          adj_type: f.adj_type.value,
+          amount: Number(f.amount.value || 0),
+          reason: f.reason.value,
+        }, STATE.auth]);
+        STATE.modal = null;
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function submitSettings(e) {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const res = await apiCall('saveSettings', [{
+          company_name: f.company_name.value,
+          standard_work_days: Number(f.standard_work_days.value),
+          work_hours_per_day: Number(f.work_hours_per_day.value),
+          overtime_rate: Number(f.overtime_rate.value),
+        }, STATE.auth]);
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function submitUserModal(e) {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const res = await apiCall('saveUser', [{
+          id: f.id.value || null,
+          username: f.username.value,
+          password: f.password.value,
+          full_name: f.full_name.value,
+          role: f.role.value,
+          emp_id: f.emp_id.value || null,
+        }, STATE.auth]);
+        STATE.modal = null;
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function submitResetModal(e) {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const res = await apiCall('resetToCleanDatabase', [{
+          auth: STATE.auth,
+          confirm_password: f.confirm_password.value,
+          keep_employees: f.keep_employees.checked,
+        }]);
+        STATE.modal = null;
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    function renderModal() {
+      if (STATE.confirmState) {
+        const c = STATE.confirmState;
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this)closeConfirm(false)">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h3 class="text-base font-extrabold">${esc(c.title)}</h3>
+              <p class="text-xs text-slate-500">${esc(c.message)}</p>
+              <div class="flex justify-end gap-2">
+                <button onclick="closeConfirm(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Hủy</button>
+                <button onclick="closeConfirm(true)" class="px-3.5 py-2 rounded-xl text-white text-xs font-bold ${c.danger ? 'bg-rose-600' : 'bg-teal-600'}">${esc(c.confirmLabel)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (!STATE.modal) return '';
+      const m = STATE.modal;
+      if (m.type === 'emp') {
+        const e = m.emp || {};
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <form onsubmit="submitEmpModal(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">${e.id ? 'Cập Nhật Nhân Viên' : 'Thêm Nhân Viên Mới'}</h3><button type="button" onclick="STATE.modal=null;render()">✕</button></div>
+              <input type="hidden" name="id" value="${esc(e.id || '')}" />
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="font-bold block mb-1">Mã NV *</label><input name="emp_code" required value="${esc(e.emp_code || '')}" placeholder="NV006" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Họ Tên *</label><input name="full_name" required value="${esc(e.full_name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Bộ Phận</label><input name="department" value="${esc(e.department || '')}" placeholder="Kho & Giao hàng" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Chức Vụ</label><input name="position" value="${esc(e.position || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Số Điện Thoại</label><input name="phone" value="${esc(e.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Trạng Thái</label><select name="is_active" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="1" ${Number(e.is_active ?? 1)===1?'selected':''}>Đang làm việc</option><option value="0" ${Number(e.is_active ?? 1)===0?'selected':''}>Ngừng hoạt động</option></select></div>
+                <div><label class="font-bold block mb-1">Lương Cơ Bản (đ)</label><input name="base_salary" type="number" min="0" value="${Number(e.base_salary || 0)}" oninput="document.getElementById('sal-words').textContent=docTienBangChu(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold" /><div id="sal-words" class="text-[10px] text-teal-600 mt-0.5">${docTienBangChu(e.base_salary || 0)}</div></div>
+                <div><label class="font-bold block mb-1">Phụ Cấp Cố Định (đ)</label><input name="allowance" type="number" min="0" value="${Number(e.allowance || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div class="col-span-2"><label class="font-bold block mb-1">Hạn Mức Tạm Ứng Tháng (đ)</label><input name="advance_limit" type="number" min="0" value="${Number(e.advance_limit || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Lưu Nhân Viên</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+      if (m.type === 'adj') {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <form onsubmit="submitAdjModal(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">Thêm Thưởng / Phạt / Tạm Ứng</h3><button type="button" onclick="STATE.modal=null;render()">✕</button></div>
+              <div class="space-y-3">
+                <div><label class="font-bold block mb-1">Nhân Viên *</label><select name="emp_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">${STATE.employees.filter(e=>Number(e.is_active)===1).map(e=>`<option value="${e.id}">${esc(e.emp_code)} — ${esc(e.full_name)}</option>`).join('')}</select></div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div><label class="font-bold block mb-1">Loại Khoản *</label><select name="adj_type" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="bonus">Thưởng (+)</option><option value="allowance">Phụ cấp thêm (+)</option><option value="penalty">Phạt (-)</option><option value="advance">Tạm ứng lương (-)</option></select></div>
+                  <div><label class="font-bold block mb-1">Ngày Phát Sinh</label><input name="adj_date" type="date" value="${esc(STATE.selectedDate)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                </div>
+                <div><label class="font-bold block mb-1">Số Tiền (VNĐ) *</label><input name="amount" type="number" min="1000" step="1000" required oninput="document.getElementById('adj-words').textContent=docTienBangChu(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold" /><div id="adj-words" class="text-[10px] text-teal-600 mt-0.5"></div></div>
+                <div><label class="font-bold block mb-1">Lý Do / Ghi Chú</label><input name="reason" placeholder="Ví dụ: Thưởng chuyên cần, ứng lương giữa tháng..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              </div>
+              <div class="flex justify-end gap-2"><button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Lưu Khoản Này</button></div>
+            </form>
+          </div>
+        `;
+      }
+      if (m.type === 'matrix') {
+        const rec = m.rec || { status: 'full', overtime_hours: 0, late_minutes: 0, note: '' };
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <form onsubmit="event.preventDefault();saveMatrixCell(${m.emp.id},'${esc(m.workDate)}',this.status.value,Number(this.ot.value||0),Number(this.late.value||0),this.note.value)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">${esc(m.emp.full_name)}</h3><button type="button" onclick="STATE.modal=null;render()">✕</button></div>
+              <div class="text-slate-500">Chấm công ngày <b>${esc(m.workDate)}</b></div>
+              <div><label class="font-bold block mb-1">Trạng Thái</label><select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">${Object.entries(STATUS_META).map(([k,v])=>`<option value="${k}" ${rec.status===k?'selected':''}>${v.label}</option>`).join('')}</select></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="font-bold block mb-1">Tăng ca (giờ)</label><input name="ot" type="number" step="0.5" min="0" value="${Number(rec.overtime_hours||0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Đi muộn (phút)</label><input name="late" type="number" min="0" value="${Number(rec.late_minutes||0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              </div>
+              <div><label class="font-bold block mb-1">Ghi chú</label><input name="note" value="${esc(rec.note||'')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div class="flex justify-end gap-2"><button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Lưu</button></div>
+            </form>
+          </div>
+        `;
+      }
+      if (m.type === 'payslip' && m.pr) {
+        const p = m.pr;
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <div class="flex justify-between items-start">
+                <div><h3 class="text-base font-extrabold">PHIẾU LƯƠNG THÁNG ${esc(STATE.monthKey)}</h3><p class="text-slate-500">${esc(p.full_name)} (${esc(p.emp_code)}) — ${esc(p.department || '')}</p></div>
+                <button class="no-print" onclick="STATE.modal=null;render()">✕</button>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                <div class="py-2 flex justify-between"><span>Lương cơ bản</span><b>${fmtVnd(p.base_salary)} đ</b></div>
+                <div class="py-2 flex justify-between"><span>Ngày công thực tế (${p.total_work_units} công)</span><b>${fmtVnd(p.work_salary)} đ</b></div>
+                <div class="py-2 flex justify-between"><span>Tăng ca (${p.total_ot_hours} giờ)</span><b>+${fmtVnd(p.ot_salary)} đ</b></div>
+                <div class="py-2 flex justify-between"><span>Phụ cấp cố định & thêm</span><b>+${fmtVnd(p.fixed_allowance + p.extra_allowance)} đ</b></div>
+                <div class="py-2 flex justify-between text-emerald-600"><span>Thưởng</span><b>+${fmtVnd(p.bonus)} đ</b></div>
+                <div class="py-2 flex justify-between text-rose-600"><span>Phạt</span><b>-${fmtVnd(p.penalty)} đ</b></div>
+                <div class="py-2 flex justify-between text-amber-600"><span>Tạm ứng đã nhận</span><b>-${fmtVnd(p.advance)} đ</b></div>
+                <div class="py-3 flex justify-between text-sm font-extrabold text-teal-600"><span>THỰC LĨNH</span><span>${fmtVnd(p.net_salary)} đ</span></div>
+              </div>
+              <div class="text-[11px] italic text-slate-500">Bằng chữ: ${esc(docTienBangChu(p.net_salary))}</div>
+              <div class="flex justify-end gap-2 no-print">
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">🖨 In Phiếu Lương</button>
+                <button onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Đóng</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === 'user') {
+        const u = m.usr || {};
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <form onsubmit="submitUserModal(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">${u.id ? 'Sửa Tài Khoản' : 'Tạo Tài Khoản'}</h3><button type="button" onclick="STATE.modal=null;render()">✕</button></div>
+              <input type="hidden" name="id" value="${esc(u.id || '')}" />
+              <div class="space-y-3">
+                <div><label class="font-bold block mb-1">Tên đăng nhập *</label><input name="username" required value="${esc(u.username || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Mật khẩu ${u.id ? '(để trống nếu giữ nguyên)' : '*'}</label><input name="password" type="password" ${u.id?'':'required'} class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Họ tên hiển thị</label><input name="full_name" value="${esc(u.full_name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div><label class="font-bold block mb-1">Vai trò</label><select name="role" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="admin" ${u.role==='admin'?'selected':''}>Admin (Toàn quyền)</option><option value="manager" ${u.role==='manager'?'selected':''}>Quản lý (Chấm công & Thưởng/Phạt)</option><option value="staff" ${u.role==='staff'?'selected':''}>Nhân viên (Chỉ xem công & phiếu lương)</option></select></div>
+                <div><label class="font-bold block mb-1">Liên kết Nhân viên (nếu là Staff)</label><select name="emp_id" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="">-- Không liên kết --</option>${STATE.employees.map(e=>`<option value="${e.id}" ${Number(u.emp_id)===Number(e.id)?'selected':''}>${esc(e.emp_code)} — ${esc(e.full_name)}</option>`).join('')}</select></div>
+              </div>
+              <div class="flex justify-end gap-2"><button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Lưu</button></div>
+            </form>
+          </div>
+        `;
+      }
+      if (m.type === 'reset') {
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <form onsubmit="submitResetModal(event)" class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <h3 class="text-base font-extrabold text-rose-600">Xác Nhận Làm Sạch Dữ Liệu</h3>
+              <label class="flex items-center gap-2"><input type="checkbox" name="keep_employees" checked /> <span>Giữ lại danh sách Nhân viên</span></label>
+              <div><label class="font-bold block mb-1">Nhập mật khẩu Admin để xác nhận *</label><input name="confirm_password" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div class="flex justify-end gap-2"><button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold">Xóa Sạch</button></div>
+            </form>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // MAIN APP SHELL
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app');
+      if (!STATE.auth || !STATE.user) {
+        root.innerHTML = renderLogin();
+        return;
+      }
+      const tabs = [
+        { id: 'dashboard', label: '📊 Tổng Quan' },
+        { id: 'attendance', label: '✓ Chấm Công' },
+        { id: 'payroll', label: '💰 Bảng Lương' },
+        { id: 'employees', label: '👥 Nhân Sự' },
+        ...(isAdmin() ? [{ id: 'settings', label: '⚙️ Cài Đặt' }] : []),
+      ];
+
+      root.innerHTML = `
+        <header class="sticky top-0 z-40 lg-glass border-b border-slate-200/70 dark:border-slate-800/80 no-print">
+          <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white font-black text-sm grid place-items-center shadow-sm shrink-0">CC</div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold truncate">${esc(STATE.settings.company_name || 'Chấm Công Pro')}</div>
+                <div class="text-[11px] text-slate-400">Since 2026</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="month" value="${esc(STATE.monthKey)}" onchange="changeMonth(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
+              <button onclick="loadAppData()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold hidden sm:inline-flex items-center gap-1">↻ ${STATE.lastSync || 'Đồng bộ'}</button>
+              <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs grid place-items-center">🌓</button>
+              <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-bold truncate max-w-[160px]">${esc(STATE.user.full_name)} • Thoát</button>
+            </div>
+          </div>
+          <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800/70">
+            ${tabs.map(t => `
+              <button onclick="STATE.tab='${t.id}';render()" class="px-3.5 py-2.5 text-xs font-bold whitespace-nowrap border-b-2 transition ${STATE.tab===t.id ? 'border-teal-600 text-teal-600' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'}">${t.label}</button>
+            `).join('')}
+          </nav>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 py-6">
+          ${STATE.loading ? '<div class="py-16 text-center text-xs font-semibold text-slate-400">Đang đồng bộ dữ liệu từ Google Sheets...</div>' :
+            STATE.tab === 'dashboard' ? renderDashboard() :
+            STATE.tab === 'attendance' ? renderAttendance() :
+            STATE.tab === 'payroll' ? renderPayroll() :
+            STATE.tab === 'employees' ? renderEmployees() :
+            renderSettings()}
+        </main>
+        ${renderModal()}
+      `;
+      initOdometers();
+    }
+
+    // Auto-sync mỗi 45 giây khi không mở modal
+    setInterval(() => {
+      if (STATE.auth && !STATE.modal && !STATE.confirmState && !document.hidden) {
+        loadAppData(true);
+      }
+    }, 45000);
+
+    // Bootstrap
+    if (STATE.auth) loadAppData();
+    else render();
+  </script>
+</body>
+</html>
