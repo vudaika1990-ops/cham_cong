@@ -243,6 +243,7 @@ function getSettingsMap_() {
   if (!map.work_hours_per_day || !Number.isFinite(Number(map.work_hours_per_day))) map.work_hours_per_day = '8';
   if (!map.overtime_rate || !Number.isFinite(Number(map.overtime_rate))) map.overtime_rate = '1.5';
   if (!map.late_penalty_default || !Number.isFinite(Number(map.late_penalty_default))) map.late_penalty_default = '0';
+  if (map.enable_payroll === undefined || map.enable_payroll === '') map.enable_payroll = '0';
   return map;
 }
 
@@ -302,6 +303,7 @@ function ensureDatabaseInitialized_() {
     setSettingValue_('work_hours_per_day', '8');
     setSettingValue_('overtime_rate', '1.5');
     setSettingValue_('late_penalty_default', '0');
+    setSettingValue_('enable_payroll', '0');
     setSettingValue_('sample_seeded', '1');
 
     // Seed 5 nhân viên mẫu để test ngay
@@ -958,7 +960,10 @@ function saveSettings(payload, auth) {
       const p = Math.max(0, Number(payload.late_penalty_default || 0));
       setSettingValue_('late_penalty_default', String(p));
     }
-    return { settings: getSettingsMap_(), message: 'Đã lưu cấu hình chấm công & tính lương!' };
+    if (payload.enable_payroll !== undefined) {
+      setSettingValue_('enable_payroll', payload.enable_payroll ? '1' : '0');
+    }
+    return { settings: getSettingsMap_(), message: 'Đã lưu cấu hình chấm công!' };
   });
 }
 

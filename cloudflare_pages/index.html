@@ -386,6 +386,9 @@
     function isAdmin() {
       return STATE.user && STATE.user.role === 'admin';
     }
+    function isPayrollEnabled() {
+      return String(STATE.settings && STATE.settings.enable_payroll || '0') === '1';
+    }
 
     function changeMonth(newMonth) {
       if (!newMonth || newMonth === STATE.monthKey) return;
@@ -541,6 +544,17 @@
       URL.revokeObjectURL(url);
     }
 
+    function exportStatsCsv() {
+      const headers = ['Mã NV','Họ Tên','Bộ Phận','Đủ Công','Nửa Công','Đi Muộn (Lần)','Phút Muộn','Phép C.L','Nghỉ K.L','Vắng K.P','Tổng Công','Tổng OT (h)'];
+      const rows = STATE.payroll.map(p => [
+        p.emp_code, p.full_name, p.department, p.full_days, p.half_days,
+        p.late_count, p.total_late_minutes, p.paid_leave_days, p.unpaid_leave_days,
+        p.absent_days, p.total_work_units, p.total_ot_hours
+      ]);
+      exportCsv(`ThongKeCong_${STATE.monthKey}.csv`, headers, rows);
+      toast(`Đã xuất file ThongKeCong_${STATE.monthKey}.csv`);
+    }
+
     function exportPayrollCsv() {
       const headers = ['Mã NV','Họ Tên','Bộ Phận','Chức Vụ','Lương Cơ Bản','Tổng Công','Giờ OT','Lương Công','Lương OT','Phụ Cấp CĐ','Thưởng','Phụ Cấp Thêm','Phạt','Tạm Ứng','Thực Lĩnh'];
       const rows = STATE.payroll.map(p => [
@@ -577,8 +591,8 @@
         <div class="min-h-screen flex items-center justify-center p-4">
           <div class="u062 lg-card p-7">
             <div class="u062-logo">CC</div>
-            <h1 class="mt-4 text-2xl font-extrabold tracking-tight">Chấm Công & Lương</h1>
-            <p class="text-xs text-slate-500 mt-1 mb-6">Đăng nhập để quản lý bảng công, tăng ca và lương tháng</p>
+            <h1 class="mt-4 text-2xl font-extrabold tracking-tight">Quản Lý Chấm Công</h1>
+            <p class="text-xs text-slate-500 mt-1 mb-6">Đăng nhập để chấm công, theo dõi tăng ca & thống kê ngày công</p>
             <form onsubmit="handleLogin(event)" class="space-y-4">
               <div class="u062-f">
                 <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tên đăng nhập</label>
@@ -600,10 +614,13 @@
     }
 
     function renderDashboard() {
+      const showPayroll = isPayrollEnabled();
       const activeEmps = STATE.employees.filter(e => Number(e.is_active) === 1);
       const totalWorkUnits = STATE.payroll.reduce((s, p) => s + Number(p.total_work_units || 0), 0);
       const totalOt = STATE.payroll.reduce((s, p) => s + Number(p.total_ot_hours || 0), 0);
       const totalNetPayroll = STATE.payroll.reduce((s, p) => s + Number(p.net_salary || 0), 0);
+      const totalLateCount = STATE.payroll.reduce((s, p) => s + Number(p.late_count || 0), 0);
+      const totalLeaveAbsent = STATE.payroll.reduce((s, p) => s + Number(p.paid_leave_days || 0) + Number(p.unpaid_leave_days || 0) + Number(p.absent_days || 0), 0);
       const todayAtt = STATE.attendance.filter(a => a.work_date === STATE.selectedDate);
       const checkedToday = todayAtt.length;
       const lateList = STATE.attendance.filter(a => a.status === 'late' || Number(a.late_minutes || 0) > 0).slice(0, 8);
@@ -611,9 +628,10 @@
       const depts = {};
       STATE.payroll.forEach(p => {
         const d = p.department || 'Chưa phân bộ phận';
-        if (!depts[d]) depts[d] = { count: 0, units: 0, net: 0 };
+        if (!depts[d]) depts[d] = { count: 0, units: 0, ot: 0, net: 0 };
         depts[d].count += 1;
         depts[d].units += Number(p.total_work_units || 0);
+        depts[d].ot += Number(p.total_ot_hours || 0);
         depts[d].net += Number(p.net_salary || 0);
       });
 
@@ -621,12 +639,12 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tổng Quan Chấm Công & Lương</h1>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tổng Quan Chấm Công</h1>
               <p class="text-xs text-slate-500 mt-0.5">${esc(STATE.settings.company_name || 'Chấm Công Pro')} — Kỳ tháng <b>${esc(STATE.monthKey)}</b> ${STATE.isMonthLocked ? '🔒 Đã chốt sổ' : '🟢 Đang mở'}</p>
             </div>
             <div class="flex flex-wrap gap-2">
               ${isManagerOrAdmin() ? `<button onclick="STATE.tab='attendance';STATE.attMode='daily';render()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-xs">✓ Chấm Công Hôm Nay</button>` : ''}
-              <button onclick="STATE.tab='payroll';render()" class="px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold rounded-xl">💰 Xem Bảng Lương</button>
+              <button onclick="STATE.tab='${showPayroll ? 'payroll' : 'stats'}';render()" class="px-3.5 py-2 bg-white/80 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-xs font-bold rounded-xl">${showPayroll ? '💰 Xem Bảng Lương' : '📈 Thống Kê Công'}</button>
             </div>
           </div>
 
@@ -644,13 +662,21 @@
             <div onclick="STATE.tab='attendance';render()" class="lg-card lg-card-hover rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-cyan-400 min-h-[126px] flex flex-col justify-between gap-2.5">
               <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tổng Giờ Tăng Ca (OT)</div>
               <div class="flex items-baseline gap-2 text-2xl font-extrabold text-cyan-600">${renderOdometer(Math.round(totalOt * 10) / 10)}<span class="text-base font-bold">giờ</span></div>
-              <div class="text-xs text-slate-500">Hệ số tăng ca: ×${esc(STATE.settings.overtime_rate || 1.5)}</div>
+              <div class="text-xs text-slate-500">${showPayroll ? 'Hệ số tăng ca: ×' + esc(STATE.settings.overtime_rate || 1.5) : 'Tổng giờ làm thêm tháng ' + esc(STATE.monthKey.slice(5))}</div>
             </div>
-            <div onclick="STATE.tab='payroll';render()" class="lg-card lg-card-hover rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-400 min-h-[126px] flex flex-col justify-between gap-2.5">
-              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Quỹ Lương Thực Lĩnh</div>
-              <div class="text-2xl font-extrabold text-amber-600">${renderOdometer(fmtVnd(totalNetPayroll) + ' đ')}</div>
-              <div class="text-xs text-slate-500">Đã trừ tạm ứng & phạt</div>
-            </div>
+            ${showPayroll ? `
+              <div onclick="STATE.tab='payroll';render()" class="lg-card lg-card-hover rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-400 min-h-[126px] flex flex-col justify-between gap-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Quỹ Lương Thực Lĩnh</div>
+                <div class="text-2xl font-extrabold text-amber-600">${renderOdometer(fmtVnd(totalNetPayroll) + ' đ')}</div>
+                <div class="text-xs text-slate-500">Đã trừ tạm ứng & phạt</div>
+              </div>
+            ` : `
+              <div onclick="STATE.tab='stats';render()" class="lg-card lg-card-hover rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-400 min-h-[126px] flex flex-col justify-between gap-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Đi Muộn & Nghỉ / Vắng</div>
+                <div class="flex items-baseline gap-2 text-2xl font-extrabold text-amber-600">${renderOdometer(totalLateCount)}<span class="text-base font-bold">lượt muộn</span></div>
+                <div class="text-xs text-slate-500 flex justify-between"><span>Ngày nghỉ / vắng tháng</span><b class="text-slate-700 dark:text-slate-300">${totalLeaveAbsent} ngày</b></div>
+              </div>
+            `}
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -666,7 +692,7 @@
                       <div class="text-sm font-bold">${esc(dName)}</div>
                       <div class="text-xs text-slate-500">${info.count} nhân sự • ${Math.round(info.units * 10)/10} công</div>
                     </div>
-                    <div class="text-sm font-extrabold text-teal-600">${fmtVnd(info.net)} đ</div>
+                    <div class="text-sm font-extrabold text-teal-600">${showPayroll ? fmtVnd(info.net) + ' đ' : (Math.round(info.ot * 10)/10) + ' giờ OT'}</div>
                   </div>
                 `).join('')}
               </div>
@@ -853,6 +879,88 @@
       `;
     }
 
+    function renderStats() {
+      const depts = [...new Set(STATE.employees.map(e => e.department).filter(Boolean))];
+      const rows = STATE.payroll.filter(p => !STATE.deptFilter || p.department === STATE.deptFilter);
+      const sumUnits = rows.reduce((s, p) => s + Number(p.total_work_units || 0), 0);
+      const sumOt = rows.reduce((s, p) => s + Number(p.total_ot_hours || 0), 0);
+      const sumLate = rows.reduce((s, p) => s + Number(p.late_count || 0), 0);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold">Thống Kê Ngày Công & Tăng Ca — Tháng ${esc(STATE.monthKey)}</h1>
+              <p class="text-xs text-slate-500">Tổng hợp: <b class="text-teal-600">${Math.round(sumUnits*10)/10} công</b> • <b class="text-cyan-600">${Math.round(sumOt*10)/10}h OT</b> • <b class="text-amber-600">${sumLate} lượt đi muộn</b></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select onchange="STATE.deptFilter=this.value;render()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs font-semibold">
+                <option value="">Tất cả bộ phận</option>
+                ${depts.map(d => `<option value="${esc(d)}" ${STATE.deptFilter===d?'selected':''}>${esc(d)}</option>`).join('')}
+              </select>
+              ${isAdmin() ? `<button onclick="toggleLockMonth()" class="px-3.5 py-2 rounded-xl text-xs font-bold ${STATE.isMonthLocked ? 'bg-amber-100 text-amber-800' : 'bg-slate-900 text-white dark:bg-slate-700'}">${STATE.isMonthLocked ? '🔓 Mở Khóa Tháng' : '🔒 Chốt Công & Khóa Tháng'}</button>` : ''}
+              <button onclick="exportStatsCsv()" class="px-3.5 py-2 bg-white/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold rounded-xl">⬇ Xuất CSV Thống Kê</button>
+            </div>
+          </div>
+
+          <div class="hidden md:block lg-card rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[840px]">
+              <thead>
+                <tr class="border-b border-slate-200/70 dark:border-slate-800 text-[11px] uppercase text-slate-400">
+                  <th class="px-4 py-3">Nhân Viên</th>
+                  <th class="px-3 py-3 text-center">Đủ Công</th>
+                  <th class="px-3 py-3 text-center">Nửa Công</th>
+                  <th class="px-3 py-3 text-center">Đi Muộn</th>
+                  <th class="px-3 py-3 text-center">Phép C.L</th>
+                  <th class="px-3 py-3 text-center">Nghỉ K.L / Vắng</th>
+                  <th class="px-3 py-3 text-center">Tổng Công</th>
+                  <th class="px-4 py-3 text-center">Tổng OT</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/50 dark:divide-slate-800 text-xs">
+                ${rows.map(p => `
+                  <tr class="hover:bg-white/40 dark:hover:bg-slate-800/40">
+                    <td class="px-4 py-3">
+                      <div class="font-bold text-sm">${esc(p.full_name)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(p.emp_code)} • ${esc(p.department || '—')}</div>
+                    </td>
+                    <td class="px-3 py-3 text-center font-semibold text-emerald-600">${p.full_days}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-sky-600">${p.half_days}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-amber-600">${p.late_count} lần ${p.total_late_minutes ? `(${p.total_late_minutes}p)` : ''}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-teal-600">${p.paid_leave_days}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-rose-600">${Number(p.unpaid_leave_days || 0) + Number(p.absent_days || 0)}</td>
+                    <td class="px-3 py-3 text-center font-extrabold text-sm text-teal-600">${p.total_work_units}</td>
+                    <td class="px-4 py-3 text-center font-bold text-cyan-600">${p.total_ot_hours}h</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="md:hidden space-y-3">
+            ${rows.map(p => `
+              <div class="lg-card rounded-2xl p-4 space-y-2.5 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm">${esc(p.full_name)}</div>
+                    <div class="text-[11px] text-slate-400">${esc(p.emp_code)} • ${esc(p.department || '—')}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-extrabold">${p.total_work_units} công</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-800 text-[11px]">
+                  <div>Đủ: <b class="text-emerald-600">${p.full_days}</b> · Nửa: <b class="text-sky-600">${p.half_days}</b></div>
+                  <div class="text-center">Muộn: <b class="text-amber-600">${p.late_count}</b></div>
+                  <div class="text-right">OT: <b class="text-cyan-600">${p.total_ot_hours}h</b></div>
+                  <div>Phép C.L: <b class="text-teal-600">${p.paid_leave_days}</b></div>
+                  <div class="col-span-2 text-right">Nghỉ K.L / Vắng: <b class="text-rose-600">${Number(p.unpaid_leave_days || 0) + Number(p.absent_days || 0)}</b></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderPayroll() {
       const totalNet = STATE.payroll.reduce((s, p) => s + Number(p.net_salary || 0), 0);
       return `
@@ -961,6 +1069,7 @@
     }
 
     function renderEmployees() {
+      const showPayroll = isPayrollEnabled();
       const q = STATE.empSearch.trim().toLowerCase();
       const list = STATE.employees.filter(e => !q || e.full_name.toLowerCase().includes(q) || e.emp_code.toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q));
       return `
@@ -968,24 +1077,29 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-xl font-extrabold">Hồ Sơ Nhân Sự (${list.length})</h1>
-              <p class="text-xs text-slate-500">Quản lý mã nhân viên, mức lương cơ bản, phụ cấp cố định & hạn mức tạm ứng</p>
+              <p class="text-xs text-slate-500">${showPayroll ? 'Quản lý mã nhân viên, mức lương cơ bản, phụ cấp cố định & hạn mức tạm ứng' : 'Quản lý danh sách nhân viên, bộ phận, chức vụ & trạng thái làm việc'}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <input type="text" value="${esc(STATE.empSearch)}" oninput="STATE.empSearch=this.value;render()" placeholder="Tìm tên, mã NV, bộ phận..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input type="text" value="${esc(STATE.empSearch)}" oninput="STATE.empSearch=this.value;render()" placeholder="Tìm tên, mã NV, bộ phận..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-xs" />
               ${isManagerOrAdmin() ? `<button onclick="openEmpModal()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">+ Thêm Nhân Viên</button>` : ''}
             </div>
           </div>
 
           <!-- Desktop Employees Table -->
           <div class="hidden md:block lg-card rounded-2xl overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[760px]">
+            <table class="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr class="border-b border-slate-200/70 dark:border-slate-800 text-[11px] uppercase text-slate-400">
                   <th class="px-4 py-3">Mã / Họ Tên</th>
                   <th class="px-3 py-3">Bộ Phận / Chức Vụ</th>
-                  <th class="px-3 py-3 text-right">Lương Cơ Bản</th>
-                  <th class="px-3 py-3 text-right">Phụ Cấp CĐ</th>
-                  <th class="px-3 py-3 text-right">Hạn Mức Ứng</th>
+                  ${showPayroll ? `
+                    <th class="px-3 py-3 text-right">Lương Cơ Bản</th>
+                    <th class="px-3 py-3 text-right">Phụ Cấp CĐ</th>
+                    <th class="px-3 py-3 text-right">Hạn Mức Ứng</th>
+                  ` : `
+                    <th class="px-3 py-3">Số Điện Thoại</th>
+                    <th class="px-3 py-3">Ghi Chú</th>
+                  `}
                   <th class="px-3 py-3 text-center">Trạng Thái</th>
                   ${isManagerOrAdmin() ? '<th class="px-4 py-3 text-center">Thao Tác</th>' : ''}
                 </tr>
@@ -995,15 +1109,20 @@
                   <tr class="hover:bg-white/40 dark:hover:bg-slate-800/40">
                     <td class="px-4 py-3">
                       <div class="font-bold text-sm">${esc(e.full_name)}</div>
-                      <div class="text-[11px] text-slate-400">${esc(e.emp_code)} ${e.phone ? '• ' + esc(e.phone) : ''}</div>
+                      <div class="text-[11px] text-slate-400">${esc(e.emp_code)}</div>
                     </td>
                     <td class="px-3 py-3">
                       <div class="font-semibold">${esc(e.department || '—')}</div>
                       <div class="text-[11px] text-slate-400">${esc(e.position || '')}</div>
                     </td>
-                    <td class="px-3 py-3 text-right font-bold">${fmtVnd(e.base_salary)} đ</td>
-                    <td class="px-3 py-3 text-right font-semibold text-teal-600">${fmtVnd(e.allowance)} đ</td>
-                    <td class="px-3 py-3 text-right text-slate-500">${fmtVnd(e.advance_limit)} đ</td>
+                    ${showPayroll ? `
+                      <td class="px-3 py-3 text-right font-bold">${fmtVnd(e.base_salary)} đ</td>
+                      <td class="px-3 py-3 text-right font-semibold text-teal-600">${fmtVnd(e.allowance)} đ</td>
+                      <td class="px-3 py-3 text-right text-slate-500">${fmtVnd(e.advance_limit)} đ</td>
+                    ` : `
+                      <td class="px-3 py-3 font-semibold">${esc(e.phone || '—')}</td>
+                      <td class="px-3 py-3 text-slate-500">${esc(e.notes || '—')}</td>
+                    `}
                     <td class="px-3 py-3 text-center">
                       <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${Number(e.is_active)===1 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${Number(e.is_active)===1 ? 'Đang làm' : 'Đã nghỉ'}</span>
                     </td>
@@ -1030,10 +1149,14 @@
                   </div>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${Number(e.is_active)===1 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${Number(e.is_active)===1 ? 'Đang làm' : 'Đã nghỉ'}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-800">
-                  <div><span class="text-slate-400">Lương CB:</span> <b>${fmtVnd(e.base_salary)} đ</b></div>
-                  <div class="text-right"><span class="text-slate-400">Phụ cấp:</span> <b class="text-teal-600">${fmtVnd(e.allowance)} đ</b></div>
-                </div>
+                ${showPayroll ? `
+                  <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-800">
+                    <div><span class="text-slate-400">Lương CB:</span> <b>${fmtVnd(e.base_salary)} đ</b></div>
+                    <div class="text-right"><span class="text-slate-400">Phụ cấp:</span> <b class="text-teal-600">${fmtVnd(e.allowance)} đ</b></div>
+                  </div>
+                ` : `
+                  <div class="pt-2 border-t border-slate-200/50 dark:border-slate-800 text-slate-500">SĐT: <b class="text-slate-700 dark:text-slate-200">${esc(e.phone || '—')}</b></div>
+                `}
                 ${isManagerOrAdmin() ? `
                   <div class="flex justify-end gap-2 pt-1">
                     <button onclick="openEmpModal(${e.id})" class="px-3 py-1.5 bg-white/80 dark:bg-slate-800 rounded-xl font-semibold">Sửa</button>
@@ -1054,7 +1177,14 @@
           <h1 class="text-xl font-extrabold">Cài Đặt Hệ Thống Chấm Công & Lương</h1>
 
           <form onsubmit="submitSettings(event)" class="lg-card rounded-2xl p-5 space-y-4">
-            <h2 class="text-sm font-bold">⚙️ Tham Số Tính Công & Tăng Ca</h2>
+            <h2 class="text-sm font-bold">⚙️ Tham Số Chấm Công & Tùy Chọn Tính Lương</h2>
+            <div class="p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/60 flex items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-bold text-teal-900 dark:text-teal-200">Hiển thị module Tính Lương & Thưởng/Phạt</div>
+                <div class="text-teal-700 dark:text-teal-300 text-[11px]">Mặc định TẮT để ứng dụng chạy thuần Chấm Công. Bật lên nếu cần tổng hợp bảng lương.</div>
+              </div>
+              <input name="enable_payroll" type="checkbox" ${isPayrollEnabled() ? 'checked' : ''} class="w-5 h-5 accent-teal-600 cursor-pointer shrink-0" />
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div><label class="font-bold block mb-1">Tên đơn vị hiển thị</label><input name="company_name" value="${esc(STATE.settings.company_name || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
               <div><label class="font-bold block mb-1">Ngày công chuẩn / tháng</label><input name="standard_work_days" type="number" min="1" max="31" value="${esc(STATE.settings.standard_work_days || 26)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
@@ -1176,7 +1306,9 @@
           standard_work_days: Number(f.standard_work_days.value),
           work_hours_per_day: Number(f.work_hours_per_day.value),
           overtime_rate: Number(f.overtime_rate.value),
+          enable_payroll: f.enable_payroll.checked,
         }, STATE.auth]);
+        if (!f.enable_payroll.checked && STATE.tab === 'payroll') STATE.tab = 'stats';
         toast(res.message);
         await loadAppData(true);
       } catch (err) { toast(err.message, 'error'); }
@@ -1247,9 +1379,15 @@
                 <div><label class="font-bold block mb-1">Chức Vụ</label><input name="position" value="${esc(e.position || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
                 <div><label class="font-bold block mb-1">Số Điện Thoại</label><input name="phone" value="${esc(e.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
                 <div><label class="font-bold block mb-1">Trạng Thái</label><select name="is_active" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="1" ${Number(e.is_active ?? 1)===1?'selected':''}>Đang làm việc</option><option value="0" ${Number(e.is_active ?? 1)===0?'selected':''}>Ngừng hoạt động</option></select></div>
-                <div><label class="font-bold block mb-1">Lương Cơ Bản (đ)</label><input name="base_salary" type="number" min="0" value="${Number(e.base_salary || 0)}" oninput="document.getElementById('sal-words').textContent=docTienBangChu(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold" /><div id="sal-words" class="text-[10px] text-teal-600 mt-0.5">${docTienBangChu(e.base_salary || 0)}</div></div>
-                <div><label class="font-bold block mb-1">Phụ Cấp Cố Định (đ)</label><input name="allowance" type="number" min="0" value="${Number(e.allowance || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
-                <div class="col-span-2"><label class="font-bold block mb-1">Hạn Mức Tạm Ứng Tháng (đ)</label><input name="advance_limit" type="number" min="0" value="${Number(e.advance_limit || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                ${isPayrollEnabled() ? `
+                  <div><label class="font-bold block mb-1">Lương Cơ Bản (đ)</label><input name="base_salary" type="number" min="0" value="${Number(e.base_salary || 0)}" oninput="document.getElementById('sal-words').textContent=docTienBangChu(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold" /><div id="sal-words" class="text-[10px] text-teal-600 mt-0.5">${docTienBangChu(e.base_salary || 0)}</div></div>
+                  <div><label class="font-bold block mb-1">Phụ Cấp Cố Định (đ)</label><input name="allowance" type="number" min="0" value="${Number(e.allowance || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                  <div class="col-span-2"><label class="font-bold block mb-1">Hạn Mức Tạm Ứng Tháng (đ)</label><input name="advance_limit" type="number" min="0" value="${Number(e.advance_limit || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                ` : `
+                  <input type="hidden" name="base_salary" value="${Number(e.base_salary || 0)}" />
+                  <input type="hidden" name="allowance" value="${Number(e.allowance || 0)}" />
+                  <input type="hidden" name="advance_limit" value="${Number(e.advance_limit || 0)}" />
+                `}
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button>
@@ -1370,7 +1508,8 @@
       const tabs = [
         { id: 'dashboard', label: '📊 Tổng Quan' },
         { id: 'attendance', label: '✓ Chấm Công' },
-        { id: 'payroll', label: '💰 Bảng Lương' },
+        { id: 'stats', label: '📈 Thống Kê Công' },
+        ...(isPayrollEnabled() ? [{ id: 'payroll', label: '💰 Bảng Lương' }] : []),
         { id: 'employees', label: '👥 Nhân Sự' },
         ...(isAdmin() ? [{ id: 'settings', label: '⚙️ Cài Đặt' }] : []),
       ];
@@ -1403,7 +1542,8 @@
           ${STATE.loading ? '<div class="py-16 text-center text-xs font-semibold text-slate-400">Đang đồng bộ dữ liệu từ Google Sheets...</div>' :
             STATE.tab === 'dashboard' ? renderDashboard() :
             STATE.tab === 'attendance' ? renderAttendance() :
-            STATE.tab === 'payroll' ? renderPayroll() :
+            STATE.tab === 'stats' ? renderStats() :
+            (STATE.tab === 'payroll' && isPayrollEnabled()) ? renderPayroll() :
             STATE.tab === 'employees' ? renderEmployees() :
             renderSettings()}
         </main>
