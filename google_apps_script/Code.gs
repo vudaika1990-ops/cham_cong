@@ -523,13 +523,24 @@ function getInitialAppData(auth, monthParam) {
     .filter(a => String(a.month_key || '') === monthKey)
     .sort((a, b) => String(b.adj_date).localeCompare(String(a.adj_date)) || Number(b.id) - Number(a.id));
 
-  if (user.role === 'staff' && user.emp_id) {
-    employees = employees.filter(e => Number(e.id) === Number(user.emp_id));
-    attendance = attendance.filter(a => Number(a.emp_id) === Number(user.emp_id));
-    adjustments = adjustments.filter(a => Number(a.emp_id) === Number(user.emp_id));
+  if (user.role === 'staff') {
+    const targetEmpId = Number(user.emp_id || -1);
+    employees = employees.filter(e => Number(e.id) === targetEmpId);
+    attendance = attendance.filter(a => Number(a.emp_id) === targetEmpId);
+    adjustments = adjustments.filter(a => Number(a.emp_id) === targetEmpId);
   }
 
-  const payroll = computeMonthlyPayroll_(monthKey, employees.filter(e => Number(e.is_active) === 1 || attendance.some(a => Number(a.emp_id) === Number(e.id))), attendance, adjustments, settings);
+  const payroll = computeMonthlyPayroll_(
+    monthKey,
+    employees.filter(e =>
+      Number(e.is_active) === 1 ||
+      attendance.some(a => Number(a.emp_id) === Number(e.id)) ||
+      adjustments.some(a => Number(a.emp_id) === Number(e.id))
+    ),
+    attendance,
+    adjustments,
+    settings
+  );
 
   const lockRow = readAll_(SHEET_NAMES.PAYROLL_LOCKS).find(l => String(l.month_key) === monthKey);
   const isMonthLocked = Boolean(lockRow && Number(lockRow.is_locked) === 1);
@@ -736,6 +747,7 @@ function saveDailyAttendanceBatch(payload, auth) {
       if (!emp) return;
 
       const status = String(item.status || 'full');
+      if (!['full', 'half', 'late', 'paid_leave', 'unpaid_leave', 'absent'].includes(status)) return;
       const workUnits = item.work_units !== undefined && item.work_units !== ''
         ? Math.max(0, Math.min(2, Number(item.work_units)))
         : statusDefaultUnits_(status);
@@ -952,7 +964,7 @@ function saveSettings(payload, auth) {
 
 function saveUser(payload, auth) {
   return withLock_(() => {
-    requireAdmin_(auth);
+    const currentAdmin = requireAdmin_(auth);
     const uname = String(payload.username || '').trim().toLowerCase();
     const fullName = String(payload.full_name || '').trim();
     const role = ['admin', 'manager', 'staff'].includes(payload.role) ? payload.role : 'manager';
@@ -966,6 +978,9 @@ function saveUser(payload, auth) {
     if (id) {
       const existing = users.find(u => Number(u.id) === id);
       if (!existing) throw new Error('Không tìm thấy tài khoản.');
+      if (Number(currentAdmin.id) === id && role !== 'admin') {
+        throw new Error('Không thể tự hạ quyền tài khoản Admin đang đăng nhập.');
+      }
       updateRowById_(SHEET_NAMES.USERS, id, {
         username: uname,
         password: payload.password ? String(payload.password) : existing.password,
