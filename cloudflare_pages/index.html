@@ -18,6 +18,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -742,6 +743,7 @@
                 <option value="">Tất cả bộ phận</option>
                 ${depts.map(d => `<option value="${esc(d)}" ${STATE.deptFilter===d?'selected':''}>${esc(d)}</option>`).join('')}
               </select>
+              ${isManagerOrAdmin() && !STATE.isMonthLocked ? `<button onclick="openDeviceImportModal()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-xs">📥 Nhập Từ Máy Chấm Công</button>` : ''}
               <button onclick="exportAttendanceCsv()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-50">⬇ Xuất CSV</button>
             </div>
           </div>
@@ -1190,6 +1192,10 @@
               <div><label class="font-bold block mb-1">Ngày công chuẩn / tháng</label><input name="standard_work_days" type="number" min="1" max="31" value="${esc(STATE.settings.standard_work_days || 26)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
               <div><label class="font-bold block mb-1">Số giờ chuẩn / ngày</label><input name="work_hours_per_day" type="number" min="1" max="24" value="${esc(STATE.settings.work_hours_per_day || 8)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
               <div><label class="font-bold block mb-1">Hệ số lương tăng ca (OT)</label><input name="overtime_rate" type="number" step="0.1" min="1" max="5" value="${esc(STATE.settings.overtime_rate || 1.5)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Giờ vào ca chuẩn (Máy CC)</label><input name="shift_start" type="time" value="${esc(STATE.settings.shift_start || '07:30')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Giờ tan ca chuẩn (Máy CC)</label><input name="shift_end" type="time" value="${esc(STATE.settings.shift_end || '17:00')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Cho phép đi trễ (phút)</label><input name="grace_minutes" type="number" min="0" max="120" value="${esc(STATE.settings.grace_minutes || 5)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+              <div><label class="font-bold block mb-1">Ngưỡng tính OT sau ca (phút)</label><input name="ot_threshold_minutes" type="number" min="0" max="240" value="${esc(STATE.settings.ot_threshold_minutes || 30)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
             </div>
             <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">💾 Lưu Tham Số</button>
           </form>
@@ -1256,6 +1262,202 @@
       STATE.modal = { type: 'reset' };
       render();
     }
+    function openDeviceImportModal() {
+      STATE.modal = { type: 'device_import', parsed: [], overwrite: false, fileName: '', parsing: false };
+      render();
+    }
+
+    function downloadDeviceSampleCsv() {
+      const d1 = STATE.selectedDate || new Date().toISOString().slice(0, 10);
+      const headers = ['MaNV', 'HoTen', 'Ngay', 'GioVao', 'GioRa'];
+      const rows = (STATE.employees.length ? STATE.employees.slice(0, 5) : [{ emp_code: 'NV001', full_name: 'Nguyễn Văn An' }]).map((e, i) => [
+        e.emp_code,
+        e.full_name,
+        d1,
+        i === 1 ? '07:52' : '07:25',
+        i === 0 ? '18:35' : (i === 2 ? '12:00' : '17:05'),
+      ]);
+      exportCsv('Mau_MayChamCong.csv', headers, rows);
+      toast('Đã tải file mẫu Mau_MayChamCong.csv');
+    }
+
+    function toMin_(hhmm) {
+      const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+    function fmtMin_(mins) {
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    }
+    function parseDeviceDate_(val) {
+      if (val instanceof Date && !isNaN(val)) {
+        return val.getFullYear() + '-' + String(val.getMonth() + 1).padStart(2, '0') + '-' + String(val.getDate()).padStart(2, '0');
+      }
+      if (typeof val === 'number' && val > 20000 && val < 80000 && window.XLSX && XLSX.SSF) {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d) return d.y + '-' + String(d.m).padStart(2, '0') + '-' + String(d.d).padStart(2, '0');
+      }
+      const s = String(val || '').trim();
+      let m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+      m = s.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      return '';
+    }
+    function parseDeviceTime_(val) {
+      if (val instanceof Date && !isNaN(val)) {
+        return String(val.getHours()).padStart(2, '0') + ':' + String(val.getMinutes()).padStart(2, '0');
+      }
+      if (typeof val === 'number' && val >= 0 && val < 1) {
+        const totalM = Math.round(val * 24 * 60);
+        return fmtMin_(totalM);
+      }
+      const m = String(val || '').match(/(\d{1,2}):(\d{2})/);
+      if (m) return m[1].padStart(2, '0') + ':' + m[2];
+      return '';
+    }
+    function normKey_(k) {
+      return String(k || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    }
+
+    async function handleDeviceFileUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      STATE.modal.fileName = file.name;
+      STATE.modal.parsing = true;
+      render();
+      try {
+        const buf = await file.arrayBuffer();
+        let rawRows = [];
+        if (/\.(dat|txt)$/i.test(file.name)) {
+          const text = new TextDecoder('utf-8').decode(buf);
+          rawRows = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+            const cols = line.split(/[\t,;]+/);
+            return { _raw_id: cols[0], _raw_dt: (cols[1] || '') + ' ' + (cols[2] || '') };
+          });
+        } else {
+          const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rawRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        }
+
+        const shiftStart = toMin_(STATE.settings.shift_start || '07:30') ?? 450;
+        const shiftEnd = toMin_(STATE.settings.shift_end || '17:00') ?? 1020;
+        const grace = Number(STATE.settings.grace_minutes || 5);
+        const otThreshold = Number(STATE.settings.ot_threshold_minutes || 30);
+
+        const grouped = {};
+        rawRows.forEach(r => {
+          if (r._raw_id !== undefined) {
+            const workDate = parseDeviceDate_(r._raw_dt);
+            const t = parseDeviceTime_(r._raw_dt);
+            if (!workDate || !t) return;
+            const key = r._raw_id + '|' + workDate;
+            if (!grouped[key]) grouped[key] = { device_id: String(r._raw_id).trim(), emp_code: String(r._raw_id).trim(), full_name: '', work_date: workDate, times: [] };
+            grouped[key].times.push(t);
+            return;
+          }
+          const kv = {};
+          Object.keys(r).forEach(k => { kv[normKey_(k)] = r[k]; });
+          const devId = String(kv.idmay || kv.machamcong || kv.deviceid || kv.userid || kv.enrollno || kv.id || '').trim();
+          const empCode = String(kv.manv || kv.manhanvien || kv.empcode || kv.code || devId || '').trim();
+          const fullName = String(kv.hoten || kv.tennv || kv.tennhanvien || kv.fullname || kv.name || '').trim();
+          const dtRaw = kv.ngaygio || kv.thoigian || kv.datetime || kv.checktime || kv.time || '';
+          const workDate = parseDeviceDate_(kv.ngay || kv.ngaycong || kv.date || kv.workdate || dtRaw);
+          if (!workDate || (!devId && !empCode && !fullName)) return;
+
+          const tIn = parseDeviceTime_(kv.giovao || kv.vao || kv.checkin || kv.in || '');
+          const tOut = parseDeviceTime_(kv.giora || kv.ra || kv.checkout || kv.out || '');
+          const tSingle = parseDeviceTime_(dtRaw || kv.gio || '');
+
+          const key = (devId || empCode || fullName).toLowerCase() + '|' + workDate;
+          if (!grouped[key]) grouped[key] = { device_id: devId, emp_code: empCode, full_name: fullName, work_date: workDate, times: [] };
+          if (tIn) grouped[key].times.push(tIn);
+          if (tOut) grouped[key].times.push(tOut);
+          if (!tIn && !tOut && tSingle) grouped[key].times.push(tSingle);
+        });
+
+        const norm = s => String(s || '').trim().toLowerCase();
+        const parsed = Object.values(grouped).map(g => {
+          const mins = g.times.map(toMin_).filter(v => v !== null).sort((a, b) => a - b);
+          const inM = mins.length ? mins[0] : null;
+          const outM = mins.length > 1 ? mins[mins.length - 1] : null;
+          const checkIn = inM !== null ? fmtMin_(inM) : '';
+          const checkOut = outM !== null ? fmtMin_(outM) : '';
+
+          const matched = STATE.employees.find(e =>
+            (g.device_id && (norm(e.device_user_id) === norm(g.device_id) || norm(e.emp_code) === norm(g.device_id))) ||
+            (g.emp_code && (norm(e.emp_code) === norm(g.emp_code) || norm(e.device_user_id) === norm(g.emp_code))) ||
+            (g.full_name && norm(e.full_name) === norm(g.full_name))
+          );
+
+          let lateMins = 0;
+          if (inM !== null && inM > shiftStart + grace) {
+            lateMins = inM - shiftStart;
+          }
+          let otHours = 0;
+          if (outM !== null && outM >= shiftEnd + otThreshold) {
+            otHours = Math.floor(((outM - shiftEnd) / 60) * 2) / 2;
+          }
+          const spanHours = (inM !== null && outM !== null) ? (outM - inM) / 60 : 0;
+          let status = 'full';
+          if (inM !== null && outM === null) status = 'half';
+          else if (spanHours > 0 && spanHours < 5) status = 'half';
+          else if (lateMins > 0) status = 'late';
+
+          return {
+            ...g,
+            matched_emp: matched || null,
+            check_in: checkIn,
+            check_out: checkOut,
+            status,
+            work_units: STATUS_META[status].units,
+            late_minutes: lateMins,
+            overtime_hours: otHours,
+            note: `Máy CC: ${checkIn || '?'} - ${checkOut || '?'}`,
+          };
+        }).sort((a, b) => b.work_date.localeCompare(a.work_date));
+
+        STATE.modal.parsed = parsed;
+        STATE.modal.parsing = false;
+        render();
+        if (parsed.length === 0) toast('Không tìm thấy dữ liệu hợp lệ trong file. Hãy thử tải file mẫu chuẩn để đối chiếu cột.', 'warn');
+      } catch (err) {
+        STATE.modal.parsing = false;
+        render();
+        toast('Lỗi đọc file: ' + err.message, 'error');
+      }
+    }
+
+    async function confirmDeviceImport() {
+      const m = STATE.modal;
+      if (!m || !m.parsed || m.parsed.length === 0) return;
+      const validRows = m.parsed.filter(r => r.matched_emp);
+      if (validRows.length === 0) {
+        toast('Chưa có dòng nào khớp với danh sách Nhân Sự. Hãy kiểm tra Mã NV hoặc Mã máy chấm công!', 'error');
+        return;
+      }
+      try {
+        const res = await apiCall('importDeviceAttendance', [{
+          rows: validRows.map(r => ({
+            device_id: r.device_id,
+            emp_code: r.emp_code,
+            full_name: r.full_name,
+            work_date: r.work_date,
+            status: r.status,
+            work_units: r.work_units,
+            overtime_hours: r.overtime_hours,
+            late_minutes: r.late_minutes,
+            note: r.note,
+          })),
+          overwrite_existing: Boolean(m.overwrite),
+        }, STATE.auth]);
+        STATE.modal = null;
+        toast(res.message);
+        await loadAppData(true);
+      } catch (err) { toast(err.message, 'error'); }
+    }
 
     async function submitEmpModal(e) {
       e.preventDefault();
@@ -1268,6 +1470,7 @@
           department: f.department.value,
           position: f.position.value,
           phone: f.phone.value,
+          device_user_id: f.device_user_id ? f.device_user_id.value : '',
           base_salary: Number(f.base_salary.value || 0),
           allowance: Number(f.allowance.value || 0),
           advance_limit: Number(f.advance_limit.value || 0),
@@ -1307,6 +1510,10 @@
           work_hours_per_day: Number(f.work_hours_per_day.value),
           overtime_rate: Number(f.overtime_rate.value),
           enable_payroll: f.enable_payroll.checked,
+          shift_start: f.shift_start ? f.shift_start.value : '07:30',
+          shift_end: f.shift_end ? f.shift_end.value : '17:00',
+          grace_minutes: f.grace_minutes ? Number(f.grace_minutes.value || 5) : 5,
+          ot_threshold_minutes: f.ot_threshold_minutes ? Number(f.ot_threshold_minutes.value || 30) : 30,
         }, STATE.auth]);
         if (!f.enable_payroll.checked && STATE.tab === 'payroll') STATE.tab = 'stats';
         toast(res.message);
@@ -1378,7 +1585,8 @@
                 <div><label class="font-bold block mb-1">Bộ Phận</label><input name="department" value="${esc(e.department || '')}" placeholder="Kho & Giao hàng" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
                 <div><label class="font-bold block mb-1">Chức Vụ</label><input name="position" value="${esc(e.position || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
                 <div><label class="font-bold block mb-1">Số Điện Thoại</label><input name="phone" value="${esc(e.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
-                <div><label class="font-bold block mb-1">Trạng Thái</label><select name="is_active" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="1" ${Number(e.is_active ?? 1)===1?'selected':''}>Đang làm việc</option><option value="0" ${Number(e.is_active ?? 1)===0?'selected':''}>Ngừng hoạt động</option></select></div>
+                <div><label class="font-bold block mb-1">Mã Máy Chấm Công</label><input name="device_user_id" value="${esc(e.device_user_id || '')}" placeholder="VD: 101 (trống = theo Mã NV)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
+                <div class="col-span-2"><label class="font-bold block mb-1">Trạng Thái</label><select name="is_active" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="1" ${Number(e.is_active ?? 1)===1?'selected':''}>Đang làm việc</option><option value="0" ${Number(e.is_active ?? 1)===0?'selected':''}>Ngừng hoạt động</option></select></div>
                 ${isPayrollEnabled() ? `
                   <div><label class="font-bold block mb-1">Lương Cơ Bản (đ)</label><input name="base_salary" type="number" min="0" value="${Number(e.base_salary || 0)}" oninput="document.getElementById('sal-words').textContent=docTienBangChu(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold" /><div id="sal-words" class="text-[10px] text-teal-600 mt-0.5">${docTienBangChu(e.base_salary || 0)}</div></div>
                   <div><label class="font-bold block mb-1">Phụ Cấp Cố Định (đ)</label><input name="allowance" type="number" min="0" value="${Number(e.allowance || 0)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" /></div>
@@ -1478,6 +1686,57 @@
               </div>
               <div class="flex justify-end gap-2"><button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Hủy</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Lưu</button></div>
             </form>
+          </div>
+        `;
+      }
+      if (m.type === 'device_import') {
+        const matchedCount = (m.parsed || []).filter(r => r.matched_emp).length;
+        return `
+          <div class="modal-backdrop" onclick="if(event.target===this){STATE.modal=null;render()}">
+            <div class="lg-card rounded-2xl max-w-3xl w-full p-5 shadow-2xl space-y-4 text-xs max-h-[90vh] flex flex-col">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold">📥 Nhập Dữ Liệu Từ Máy Chấm Công</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Hỗ trợ file Excel (.xlsx, .xls), CSV, hoặc log máy ZKTeco/Ronald Jack (.dat, .txt). Tự tính công theo ca (${esc(STATE.settings.shift_start||'07:30')} - ${esc(STATE.settings.shift_end||'17:00')}).</p>
+                </div>
+                <button type="button" onclick="STATE.modal=null;render()">✕</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <input type="file" accept=".xlsx,.xls,.csv,.dat,.txt" onchange="handleDeviceFileUpload(this)" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-600 file:text-white hover:file:bg-teal-700 cursor-pointer" />
+                <button type="button" onclick="downloadDeviceSampleCsv()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold hover:bg-slate-50">⬇ Tải File Mẫu</button>
+              </div>
+              ${m.parsing ? '<div class="py-8 text-center text-slate-500">Đang phân tích file máy chấm công...</div>' : m.parsed.length > 0 ? `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>Tìm thấy <b>${m.parsed.length}</b> dòng ngày công · Khớp nhân sự: <b class="text-emerald-600">${matchedCount}</b>/${m.parsed.length}</div>
+                  <label class="flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${m.overwrite?'checked':''} onchange="STATE.modal.overwrite=this.checked" class="accent-teal-600" /> Ghi đè nếu ngày đó đã chấm thủ công</label>
+                </div>
+                <div class="overflow-auto flex-1 border border-slate-200/70 dark:border-slate-700 rounded-xl">
+                  <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead class="bg-slate-100/80 dark:bg-slate-800/80 sticky top-0 text-[11px] uppercase text-slate-500">
+                      <tr><th class="px-3 py-2">Nhân Viên</th><th class="px-3 py-2">Ngày</th><th class="px-3 py-2">Vào - Ra</th><th class="px-3 py-2">Trạng Thái</th><th class="px-3 py-2">Muộn / OT</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200/50 dark:divide-slate-800">
+                      ${m.parsed.slice(0, 100).map(r => {
+                        const st = STATUS_META[r.status] || STATUS_META.full;
+                        return `
+                          <tr>
+                            <td class="px-3 py-2">${r.matched_emp ? `<b class="text-emerald-700 dark:text-emerald-400">✓ ${esc(r.matched_emp.full_name)}</b> <span class="text-slate-400">(${esc(r.matched_emp.emp_code)})</span>` : `<span class="text-rose-600 font-bold">⚠ Chưa khớp (${esc(r.emp_code || r.device_id || r.full_name)})</span>`}</td>
+                            <td class="px-3 py-2 font-semibold">${esc(r.work_date)}</td>
+                            <td class="px-3 py-2 font-mono">${esc(r.check_in || '—')} → ${esc(r.check_out || '—')}</td>
+                            <td class="px-3 py-2"><span class="px-2 py-0.5 rounded border text-[10px] font-bold ${st.cls}">${st.label}</span></td>
+                            <td class="px-3 py-2">${r.late_minutes ? `<span class="text-amber-600 font-bold">${r.late_minutes}p muộn</span>` : '—'} ${r.overtime_hours ? `<span class="text-cyan-600 font-bold ml-1">+${r.overtime_hours}h OT</span>` : ''}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<div class="py-6 text-center text-slate-400">Chọn file xuất từ máy chấm công hoặc tải file mẫu để xem trước kết quả tự động tính công.</div>'}
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="STATE.modal=null;render()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Đóng</button>
+                <button type="button" onclick="confirmDeviceImport()" ${matchedCount===0?'disabled':''} class="px-4 py-2 rounded-xl bg-teal-600 disabled:opacity-40 text-white font-bold">💾 Xác Nhận Lưu (${matchedCount} dòng)</button>
+              </div>
+            </div>
           </div>
         `;
       }

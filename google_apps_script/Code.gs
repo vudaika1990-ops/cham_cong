@@ -19,7 +19,7 @@ const SCHEMA_HEADERS = {
   [SHEET_NAMES.EMPLOYEES]: [
     'id', 'emp_code', 'full_name', 'department', 'position', 'phone',
     'base_salary', 'allowance', 'advance_limit', 'start_date', 'is_active',
-    'notes', 'created_at', 'updated_at',
+    'notes', 'created_at', 'updated_at', 'device_user_id',
   ],
   [SHEET_NAMES.ATTENDANCE]: [
     'id', 'emp_id', 'emp_code', 'emp_name', 'work_date', 'status',
@@ -68,6 +68,7 @@ function doPost(e) {
       deleteEmployeeById: () => deleteEmployeeById(args[0], args[1]),
       saveAttendanceEntry: () => saveAttendanceEntry(args[0], args[1]),
       saveDailyAttendanceBatch: () => saveDailyAttendanceBatch(args[0], args[1]),
+      importDeviceAttendance: () => importDeviceAttendance(args[0], args[1]),
       deleteAttendanceById: () => deleteAttendanceById(args[0], args[1]),
       saveAdjustment: () => saveAdjustment(args[0], args[1]),
       deleteAdjustmentById: () => deleteAdjustmentById(args[0], args[1]),
@@ -162,6 +163,10 @@ function ensureSheet_(name) {
   } else if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < headers.length) {
+    const startCol = sh.getLastColumn() + 1;
+    const missing = headers.slice(sh.getLastColumn());
+    sh.getRange(1, startCol, 1, missing.length).setValues([missing]);
   }
   return sh;
 }
@@ -257,6 +262,10 @@ function getSettingsMap_() {
   if (!map.overtime_rate || !Number.isFinite(Number(map.overtime_rate))) map.overtime_rate = '1.5';
   if (!map.late_penalty_default || !Number.isFinite(Number(map.late_penalty_default))) map.late_penalty_default = '0';
   if (map.enable_payroll === undefined || map.enable_payroll === '') map.enable_payroll = '0';
+  if (!map.shift_start || !/^\d{2}:\d{2}$/.test(map.shift_start)) map.shift_start = '07:30';
+  if (!map.shift_end || !/^\d{2}:\d{2}$/.test(map.shift_end)) map.shift_end = '17:00';
+  if (!map.grace_minutes || !Number.isFinite(Number(map.grace_minutes))) map.grace_minutes = '5';
+  if (!map.ot_threshold_minutes || !Number.isFinite(Number(map.ot_threshold_minutes))) map.ot_threshold_minutes = '30';
   return map;
 }
 
@@ -624,6 +633,7 @@ function saveEmployee(payload, auth) {
         start_date: String(payload.start_date || todayIso_()),
         is_active: payload.is_active !== undefined ? (Number(payload.is_active) ? 1 : 0) : 1,
         notes: String(payload.notes || '').trim(),
+        device_user_id: String(payload.device_user_id || '').trim(),
         updated_at: now,
       });
       return { id, message: 'Đã cập nhật hồ sơ nhân viên ' + name };
@@ -643,6 +653,7 @@ function saveEmployee(payload, auth) {
       start_date: String(payload.start_date || todayIso_()),
       is_active: 1,
       notes: String(payload.notes || '').trim(),
+      device_user_id: String(payload.device_user_id || '').trim(),
       created_at: now,
       updated_at: now,
     });
@@ -824,6 +835,117 @@ function saveDailyAttendanceBatch(payload, auth) {
   });
 }
 
+function importDeviceAttendance(payload, auth) {
+  return withLock_(() => {
+    const actor = requireManagerOrAdmin_(auth);
+    const rows = Array.isArray(payload && payload.rows) ? payload.rows : [];
+    if (rows.length === 0) throw new Error('Không có dữ liệu hợp lệ từ file máy chấm công.');
+    const overwrite = Boolean(payload && payload.overwrite_existing);
+
+    const monthKeys = [...new Set(rows.map(r => String(r.work_date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))];
+    monthKeys.forEach(mk => checkMonthUnlocked_(mk, 'nhập dữ liệu từ máy chấm công'));
+
+    const employees = readAll_(SHEET_NAMES.EMPLOYEES);
+    const allAtt = readAll_(SHEET_NAMES.ATTENDANCE);
+    const sh = ensureSheet_(SHEET_NAMES.ATTENDANCE);
+    const headers = SCHEMA_HEADERS[SHEET_NAMES.ATTENDANCE];
+    const now = nowIso_();
+    let nextId = nextId_(allAtt);
+
+    const norm = (s) => String(s || '').trim().toLowerCase();
+    const findEmp = (r) => {
+      const devId = norm(r.device_id);
+      const code = norm(r.emp_code);
+      const fname = norm(r.full_name);
+      if (devId) {
+        const byDev = employees.find(e => norm(e.device_user_id) === devId || norm(e.emp_code) === devId);
+        if (byDev) return byDev;
+      }
+      if (code) {
+        const byCode = employees.find(e => norm(e.emp_code) === code || norm(e.device_user_id) === code);
+        if (byCode) return byCode;
+      }
+      if (fname) {
+        const byName = employees.find(e => norm(e.full_name) === fname);
+        if (byName) return byName;
+      }
+      return null;
+    };
+
+    let created = 0, updated = 0, skipped = 0, unmatched = 0;
+    const toAppend = [];
+
+    rows.forEach(item => {
+      const workDate = String(item.work_date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(workDate)) return;
+      const emp = findEmp(item);
+      if (!emp) { unmatched += 1; return; }
+
+      const status = ['full', 'half', 'late', 'paid_leave', 'unpaid_leave', 'absent'].includes(String(item.status))
+        ? String(item.status) : 'full';
+      const workUnits = item.work_units !== undefined && item.work_units !== ''
+        ? Math.max(0, Math.min(2, Number(item.work_units)))
+        : statusDefaultUnits_(status);
+      const otHours = Math.max(0, Math.min(16, Number(item.overtime_hours || 0)));
+      const lateMins = Math.max(0, Math.round(Number(item.late_minutes || 0)));
+      const note = String(item.note || '').trim();
+
+      const existing = allAtt.find(a => Number(a.emp_id) === Number(emp.id) && String(a.work_date) === workDate);
+      if (existing) {
+        if (!overwrite) { skipped += 1; return; }
+        const patch = {
+          id: existing.id,
+          emp_id: Number(emp.id),
+          emp_code: emp.emp_code,
+          emp_name: emp.full_name,
+          work_date: workDate,
+          status,
+          work_units: workUnits,
+          overtime_hours: otHours,
+          late_minutes: lateMins,
+          early_minutes: 0,
+          note,
+          recorded_by: actor.username + ' (MCC)',
+          updated_at: now,
+        };
+        sh.getRange(existing._rowIndex, 1, 1, headers.length).setValues([headers.map(h => patch[h])]);
+        updated += 1;
+      } else {
+        const rowObj = {
+          id: nextId++,
+          emp_id: Number(emp.id),
+          emp_code: emp.emp_code,
+          emp_name: emp.full_name,
+          work_date: workDate,
+          status,
+          work_units: workUnits,
+          overtime_hours: otHours,
+          late_minutes: lateMins,
+          early_minutes: 0,
+          note,
+          recorded_by: actor.username + ' (MCC)',
+          updated_at: now,
+        };
+        toAppend.push(headers.map(h => rowObj[h]));
+        created += 1;
+      }
+    });
+
+    if (toAppend.length > 0) {
+      sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, headers.length).setValues(toAppend);
+    }
+    delete _SHEET_MEM[SHEET_NAMES.ATTENDANCE];
+
+    return {
+      created,
+      updated,
+      skipped,
+      unmatched,
+      message: 'Đã nhập từ máy chấm công: +' + created + ' mới, ' + updated + ' cập nhật' + (skipped ? ', ' + skipped + ' bỏ qua (đã có)' : '') + (unmatched ? ', ' + unmatched + ' chưa khớp NV' : '') + '.',
+    };
+  });
+}
+
 function deleteAttendanceById(attId, auth) {
   return withLock_(() => {
     requireManagerOrAdmin_(auth);
@@ -975,6 +1097,18 @@ function saveSettings(payload, auth) {
     }
     if (payload.enable_payroll !== undefined) {
       setSettingValue_('enable_payroll', payload.enable_payroll ? '1' : '0');
+    }
+    if (payload.shift_start !== undefined && /^\d{2}:\d{2}$/.test(String(payload.shift_start).trim())) {
+      setSettingValue_('shift_start', String(payload.shift_start).trim());
+    }
+    if (payload.shift_end !== undefined && /^\d{2}:\d{2}$/.test(String(payload.shift_end).trim())) {
+      setSettingValue_('shift_end', String(payload.shift_end).trim());
+    }
+    if (payload.grace_minutes !== undefined) {
+      setSettingValue_('grace_minutes', String(Math.max(0, Math.min(120, Math.round(Number(payload.grace_minutes || 0))))));
+    }
+    if (payload.ot_threshold_minutes !== undefined) {
+      setSettingValue_('ot_threshold_minutes', String(Math.max(0, Math.min(240, Math.round(Number(payload.ot_threshold_minutes || 0))))));
     }
     return { settings: getSettingsMap_(), message: 'Đã lưu cấu hình chấm công!' };
   });
